@@ -1,15 +1,16 @@
-# Provisional study-area choice. This file is not a boundary.
-# data_class assumed_input: selecting Buckhead is a research decision.
-# Census FIPS codes below are public identifiers, not a polygon.
+# Study-area choice and Phase 1 collection settings.
+# The boundary file is derived from official City of Atlanta neighborhoods.
+# It is not a geocoded place-name polygon.
 data_class: assumed_input
-id: fulton_buckhead_provisional
-label: Provisional Buckhead study area, Fulton County, Georgia
-status: boundary_not_defined
+id: buckhead_official_neighborhoods
+label: Official Buckhead-named neighborhoods, City of Atlanta
+status: boundary_defined
 place_context: >
-  Buckhead, Atlanta is the provisional study area inside Fulton County,
-  Georgia. A geocoded place name is not an official neighborhood boundary.
-  Phase 1 must identify a defensible polygon from official geographic data
-  or document a study polygon if the official boundary does not fit.
+  The City of Atlanta neighborhood layer has no feature named only Buckhead.
+  North Buckhead, Buckhead Forest, Buckhead Heights, and Buckhead Village are
+  the official neighborhoods whose names include Buckhead. All four are in
+  NPU B. Their union is the study polygon. Other NPU B neighborhoods, including
+  Garden Hills, Peachtree Hills, and Lenox, are not included.
 geography:
   state_name: Georgia
   state_fips: "13"
@@ -18,14 +19,88 @@ geography:
   county_geoid: "13121"
   code_list_url: https://www.census.gov/library/reference/code-lists/ansi.html
   code_note: >
-    State and county FIPS codes are public Census ANSI codes for the county
-    that contains the provisional study area. They were not downloaded as a
-    boundary file in Phase 0.
+    State and county FIPS codes are public Census ANSI codes. The neighborhood
+    service is asked for FULLFIPS, and the saved study area records whatever
+    that field contains.
 storage_crs: EPSG:4326
 analysis_crs: EPSG:32616
-analysis_crs_status: pending_phase1_verification
+analysis_crs_status: verified
 analysis_crs_note: >
-  Atlanta lies near the boundary of UTM zones 16N and 17N. EPSG:32616 is only
-  a candidate for local distance and area calculations. Phase 1 must confirm
-  the projected CRS from the final study polygon before any measurement.
-boundary_relative_path: null
+  The dissolved neighborhood union has centroid longitude near -84.37, which
+  is in WGS 84 UTM zone 16N. Phase 1 checks this against the saved polygon
+  before measuring area. EPSG:32616 is the projected CRS for that zone.
+boundary_relative_path: data/processed/boundaries/study_area.geojson
+selection:
+  method: union_of_official_neighborhoods
+  source_dataset_id: atlanta_neighborhoods
+  name_field: NAME
+  selected_names:
+    - North Buckhead
+    - Buckhead Forest
+    - Buckhead Heights
+    - Buckhead Village
+  rationale: >
+    These four names are the official City of Atlanta neighborhoods that
+    contain Buckhead in the name. Dissolving them documents the study polygon
+    without treating a geocoder result as the boundary. NPU B is larger and
+    includes neighborhoods the City does not name Buckhead, so it is not used
+    as the study area.
+store_collection:
+  osm_key: shop
+  osm_value: supermarket
+  duplicate_distance_meters: 75
+  overpass_url: https://overpass-api.de/api/interpreter
+  user_agent: rapid-grocery-delivery-capstone/0.1 (academic research; Phase 1 store collection)
+  confirmed_stores:
+    - osm_type: node
+      osm_id: "5735187122"
+      source_title: Publix Buckhead Landing store page
+      source_url: https://www.publix.com/locations/1867-buckhead-landing
+      date_accessed: "2026-11-30"
+      note: >
+        Publix lists store 1867 at 3330 Piedmont Rd NE, Atlanta, GA 30305-1726.
+        That address matches the OSM record.
+    - osm_type: node
+      osm_id: "9453819821"
+      source_title: Publix Chastain Square store page
+      source_url: https://www.publix.com/locations/718-chastain-square
+      date_accessed: "2026-11-30"
+      note: >
+        Publix lists store 718 at 4279 Roswell Rd NE, Atlanta, GA 30342-3769.
+        That address matches the OSM record.
+    - osm_type: node
+      osm_id: "5899746387"
+      source_title: Trader Joe's Buckhead store page
+      source_url: https://locations.traderjoes.com/ga/atlanta/735/
+      date_accessed: "2026-11-30"
+      note: >
+        Trader Joe's lists store 735 at 3183 Peachtree Rd, Atlanta, GA 30305.
+        That address matches the OSM record.
+  excluded_stores:
+    - osm_type: node
+      osm_id: "8715823269"
+      source_title: ALDI US available properties
+      source_url: https://corporate.aldi.us/real-estate/available-properties
+      date_accessed: "2026-11-30"
+      note: >
+        ALDI lists 3221 Peachtree Road, Atlanta, GA 30305 as a building for
+        sublease on its available-properties page. The OSM supermarket tag is
+        not treated as an operating store.
+  unresolved_checks:
+    - osm_type: way
+      osm_id: "775655481"
+      source_title: The Fresh Market store page cited by OpenStreetMap
+      source_url: https://www.thefreshmarket.com/my-market/store/4405roswell-atlanta
+      date_accessed: "2026-11-30"
+      note: >
+        The page did not return a readable street address, so this OSM record
+        stays a potential store rather than a confirmed one.
+outputs:
+  raw_neighborhoods: data/raw/boundaries/atlanta_neighborhoods_selected.geojson
+  raw_overpass: data/raw/stores/supermarkets_overpass.json
+  study_area: data/processed/boundaries/study_area.geojson
+  stores_raw: data/raw/stores/stores_raw.geojson
+  stores_cleaned: data/processed/stores/stores_cleaned.geojson
+  stores_csv: data/processed/stores/stores.csv
+  validation_report: data/processed/stores/store_validation_report.csv
+  store_map: results/maps/store_locations_map.html

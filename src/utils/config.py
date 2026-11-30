@@ -100,6 +100,77 @@ class GeographyCodes:
 
 
 @dataclass(frozen=True)
+class NeighborhoodSelection:
+    method: str
+    source_dataset_id: str
+    name_field: str
+    selected_names: tuple[str, ...]
+    rationale: str
+
+
+@dataclass(frozen=True)
+class ConfirmedStore:
+    osm_type: str
+    osm_id: str
+    source_title: str
+    source_url: str
+    date_accessed: str
+    note: str
+
+
+@dataclass(frozen=True)
+class StoreCollectionConfig:
+    osm_key: str
+    osm_value: str
+    duplicate_distance_meters: float
+    overpass_url: str
+    user_agent: str
+    confirmed_stores: tuple[ConfirmedStore, ...]
+    excluded_stores: tuple[ConfirmedStore, ...]
+    unresolved_checks: tuple[ConfirmedStore, ...]
+
+
+@dataclass(frozen=True)
+class OutputPaths:
+    raw_neighborhoods: str
+    raw_overpass: str
+    study_area: str
+    stores_raw: str
+    stores_cleaned: str
+    stores_csv: str
+    validation_report: str
+    store_map: str
+
+    def resolved(self, project_root: Path) -> dict[str, Path]:
+        return {
+            "raw_neighborhoods": resolve_inside(
+                project_root, self.raw_neighborhoods, where="outputs.raw_neighborhoods"
+            ),
+            "raw_overpass": resolve_inside(
+                project_root, self.raw_overpass, where="outputs.raw_overpass"
+            ),
+            "study_area": resolve_inside(
+                project_root, self.study_area, where="outputs.study_area"
+            ),
+            "stores_raw": resolve_inside(
+                project_root, self.stores_raw, where="outputs.stores_raw"
+            ),
+            "stores_cleaned": resolve_inside(
+                project_root, self.stores_cleaned, where="outputs.stores_cleaned"
+            ),
+            "stores_csv": resolve_inside(
+                project_root, self.stores_csv, where="outputs.stores_csv"
+            ),
+            "validation_report": resolve_inside(
+                project_root, self.validation_report, where="outputs.validation_report"
+            ),
+            "store_map": resolve_inside(
+                project_root, self.store_map, where="outputs.store_map"
+            ),
+        }
+
+
+@dataclass(frozen=True)
 class StudyAreaConfig:
     data_class: DataClass
     id: str
@@ -113,6 +184,9 @@ class StudyAreaConfig:
     analysis_crs_note: str
     boundary_relative_path: str | None
     boundary_path: Path | None
+    selection: NeighborhoodSelection
+    store_collection: StoreCollectionConfig
+    outputs: OutputPaths
 
 
 @dataclass(frozen=True)
@@ -249,10 +323,18 @@ def load_project(project_root: Path | None = None) -> ProjectConfig:
     """Load every configuration file from the project root."""
     root = find_project_root() if project_root is None else _existing_root(project_root)
     config_dir = root / "config"
+    study_area = _parse_study_area(load_yaml(config_dir / STUDY_AREA_FILE), root)
+    sources = _parse_data_sources(load_yaml(config_dir / DATA_SOURCES_FILE))
+    try:
+        sources.dataset(study_area.selection.source_dataset_id)
+    except ConfigurationError as exc:
+        raise ConfigurationError(
+            "selection.source_dataset_id must match a dataset in data_sources.yaml"
+        ) from exc
     return ProjectConfig(
         project_root=root,
-        study_area=_parse_study_area(load_yaml(config_dir / STUDY_AREA_FILE), root),
-        data_sources=_parse_data_sources(load_yaml(config_dir / DATA_SOURCES_FILE)),
+        study_area=study_area,
+        data_sources=sources,
         demand=_parse_demand(load_yaml(config_dir / DEMAND_FILE)),
         operations=_parse_operations(load_yaml(config_dir / OPERATIONS_FILE)),
         simulation=_parse_simulation(load_yaml(config_dir / SIMULATION_FILE)),
@@ -284,6 +366,9 @@ def _parse_study_area(raw: object, project_root: Path) -> StudyAreaConfig:
             "analysis_crs_status",
             "analysis_crs_note",
             "boundary_relative_path",
+            "selection",
+            "store_collection",
+            "outputs",
         },
         "study_area.yaml",
     )
@@ -309,8 +394,11 @@ def _parse_study_area(raw: object, project_root: Path) -> StudyAreaConfig:
         boundary_path = resolve_inside(
             project_root, relative, where="boundary_relative_path"
         )
-        if not boundary_path.is_file():
-            raise ConfigurationError(f"Study-area boundary file does not exist: {boundary_path}")
+    outputs = _parse_outputs(data["outputs"], project_root)
+    if relative != outputs.study_area:
+        raise ConfigurationError(
+            "boundary_relative_path must match outputs.study_area"
+        )
     storage_crs = _string(data["storage_crs"], "storage_crs")
     if storage_crs != "EPSG:4326":
         raise ConfigurationError("storage_crs must be EPSG:4326")
@@ -333,7 +421,149 @@ def _parse_study_area(raw: object, project_root: Path) -> StudyAreaConfig:
         analysis_crs_note=_string(data["analysis_crs_note"], "analysis_crs_note"),
         boundary_relative_path=relative,
         boundary_path=boundary_path,
+        selection=_parse_selection(data["selection"]),
+        store_collection=_parse_store_collection(data["store_collection"]),
+        outputs=outputs,
     )
+
+
+def _parse_selection(raw: object) -> NeighborhoodSelection:
+    data = _mapping(raw, "selection")
+    _exact_keys(
+        data,
+        {"method", "source_dataset_id", "name_field", "selected_names", "rationale"},
+        "selection",
+    )
+    method = _string(data["method"], "selection.method")
+    if method != "union_of_official_neighborhoods":
+        raise ConfigurationError(
+            "selection.method must be union_of_official_neighborhoods"
+        )
+    names = _string_tuple(data["selected_names"], "selection.selected_names")
+    return NeighborhoodSelection(
+        method=method,
+        source_dataset_id=_slug(data["source_dataset_id"], "selection.source_dataset_id"),
+        name_field=_string(data["name_field"], "selection.name_field"),
+        selected_names=names,
+        rationale=_string(data["rationale"], "selection.rationale"),
+    )
+
+
+def _parse_store_collection(raw: object) -> StoreCollectionConfig:
+    data = _mapping(raw, "store_collection")
+    _exact_keys(
+        data,
+        {
+            "osm_key",
+            "osm_value",
+            "duplicate_distance_meters",
+            "overpass_url",
+            "user_agent",
+            "confirmed_stores",
+            "excluded_stores",
+            "unresolved_checks",
+        },
+        "store_collection",
+    )
+    distance = _positive_number(
+        data["duplicate_distance_meters"], "duplicate_distance_meters"
+    )
+    if distance > 500:
+        raise ConfigurationError(
+            "duplicate_distance_meters must be 500 or less so distant stores are not merged"
+        )
+    confirmations = _parse_store_evidence(data["confirmed_stores"], "confirmed_stores")
+    exclusions = _parse_store_evidence(data["excluded_stores"], "excluded_stores")
+    unresolved = _parse_store_evidence(data["unresolved_checks"], "unresolved_checks")
+    identities = [
+        (item.osm_type, item.osm_id)
+        for item in (*confirmations, *exclusions, *unresolved)
+    ]
+    if len(set(identities)) != len(identities):
+        raise ConfigurationError("A store can appear in only one retailer-evidence list")
+    return StoreCollectionConfig(
+        osm_key=_string(data["osm_key"], "store_collection.osm_key"),
+        osm_value=_string(data["osm_value"], "store_collection.osm_value"),
+        duplicate_distance_meters=distance,
+        overpass_url=_https_url(data["overpass_url"], "store_collection.overpass_url"),
+        user_agent=_string(data["user_agent"], "store_collection.user_agent"),
+        confirmed_stores=confirmations,
+        excluded_stores=exclusions,
+        unresolved_checks=unresolved,
+    )
+
+
+def _parse_store_evidence(value: object, where: str) -> tuple[ConfirmedStore, ...]:
+    if not isinstance(value, list):
+        raise ConfigurationError(f"{where} must be a list")
+    records = tuple(_parse_confirmation(item, index, where) for index, item in enumerate(value))
+    keys = [(item.osm_type, item.osm_id) for item in records]
+    if len(set(keys)) != len(keys):
+        raise ConfigurationError(f"{where} osm identities must be unique")
+    return records
+
+
+def _parse_confirmation(raw: object, index: int, where_prefix: str = "confirmed_stores") -> ConfirmedStore:
+    where = f"{where_prefix}[{index}]"
+    data = _mapping(raw, where)
+    _exact_keys(
+        data,
+        {"osm_type", "osm_id", "source_title", "source_url", "date_accessed", "note"},
+        where,
+    )
+    return ConfirmedStore(
+        osm_type=_choice(data["osm_type"], {"node", "way", "relation"}, f"{where}.osm_type"),
+        osm_id=_osm_id(data["osm_id"], f"{where}.osm_id"),
+        source_title=_string(data["source_title"], f"{where}.source_title"),
+        source_url=_https_url(data["source_url"], f"{where}.source_url"),
+        date_accessed=_iso_date(data["date_accessed"], f"{where}.date_accessed"),
+        note=_string(data["note"], f"{where}.note"),
+    )
+
+
+def _parse_outputs(raw: object, project_root: Path) -> OutputPaths:
+    data = _mapping(raw, "outputs")
+    _exact_keys(
+        data,
+        {
+            "raw_neighborhoods",
+            "raw_overpass",
+            "study_area",
+            "stores_raw",
+            "stores_cleaned",
+            "stores_csv",
+            "validation_report",
+            "store_map",
+        },
+        "outputs",
+    )
+    paths = {
+        key: _string(data[key], f"outputs.{key}")
+        for key in (
+            "raw_neighborhoods",
+            "raw_overpass",
+            "study_area",
+            "stores_raw",
+            "stores_cleaned",
+            "stores_csv",
+            "validation_report",
+            "store_map",
+        )
+    }
+    for key, relative in paths.items():
+        resolve_inside(project_root, relative, where=f"outputs.{key}")
+    return OutputPaths(**paths)
+
+
+def _osm_id(value: object, where: str) -> str:
+    if isinstance(value, bool):
+        raise ConfigurationError(f"{where} must be an OSM id")
+    if isinstance(value, int) and value > 0:
+        return str(value)
+    text = _string(value, where)
+    if not text.isdigit() or text.startswith("0"):
+        raise ConfigurationError(f"{where} must be a positive OSM id")
+    return text
 
 
 def _parse_geography(raw: object) -> GeographyCodes:

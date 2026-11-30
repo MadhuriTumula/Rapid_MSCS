@@ -1,5 +1,10 @@
-# Phase 0 dependencies only.
-# Later-phase libraries are optional groups in pyproject.toml.
-# They are not installed until the phase that uses them.
+# Phase 0 and Phase 1 dependencies.
+# GeoPandas, pandas, and Folium are required to build the study polygon,
+# classify stores, and write the store map.
+# OSMnx stays in the pyproject geo extra until the Phase 2 road network.
 pyyaml==6.0.3
 pytest==9.1.1
+geopandas==1.2.0
+pandas==3.1.2
+folium==1.0.0
+numpy==2.5.4

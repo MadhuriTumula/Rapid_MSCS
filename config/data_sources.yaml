@@ -1,5 +1,5 @@
-# Register of intended public sources. status is not_retrieved or
-# not_identified. No access date is recorded because nothing was downloaded.
+# Register of public sources. Retrieved rows have an access date.
+# Rows that have not been downloaded stay not_retrieved.
 data_class: public_source
 datasets:
   - id: openstreetmap
@@ -22,6 +22,29 @@ datasets:
     status: not_retrieved
     data_class: public_source
     intended_use: Store locations, driving network, and building footprints.
+  - id: openstreetmap_supermarkets
+    dataset_name: OpenStreetMap supermarkets
+    source_organization: OpenStreetMap contributors
+    source_url: https://www.openstreetmap.org
+    date_accessed: "2026-11-30"
+    geographic_coverage: >
+      shop=supermarket features whose bounding boxes meet the Buckhead
+      neighborhood study area.
+    data_year: null
+    license_or_usage: >
+      Open Database License (ODbL) 1.0.
+      https://opendatacommons.org/licenses/odbl/1-0/
+    processing_performed: >
+      Downloaded nodes, ways, and relations tagged shop=supermarket from the
+      Overpass API at https://overpass-api.de/api/interpreter for the study-area
+      bounding box. The raw JSON is saved. No store locations were added by hand.
+    known_limitations: >
+      OSM supermarket coverage can be incomplete, duplicated, or mistagged.
+      A tag is not a retailer-locator confirmation. Retrieved coordinates are
+      not a claim that the store is open.
+    status: retrieved
+    data_class: public_source
+    intended_use: Candidate fulfillment stores for Phase 1.
   - id: acs_5_year
     dataset_name: American Community Survey 5-year estimates
     source_organization: U.S. Census Bureau
@@ -58,22 +81,31 @@ datasets:
     status: not_retrieved
     data_class: public_source
     intended_use: Block-group polygons for joining ACS tables.
-  - id: study_area_boundary
-    dataset_name: Official study-area boundary
-    source_organization: To be identified in Phase 1
-    source_url: null
-    date_accessed: null
+  - id: atlanta_neighborhoods
+    dataset_name: City of Atlanta official neighborhoods
+    source_organization: City of Atlanta Department of City Planning GIS
+    source_url: https://gis.atlantaga.gov/dpcd/rest/services/OpenDataService1/MapServer/3
+    date_accessed: "2026-11-30"
     geographic_coverage: >
-      Candidate area inside Fulton County, Georgia. Buckhead is a provisional
-      name, not a boundary.
+      City of Atlanta neighborhoods. Phase 1 requests North Buckhead, Buckhead
+      Forest, Buckhead Heights, and Buckhead Village.
     data_year: null
-    license_or_usage: Unknown until the source dataset is identified.
-    processing_performed: not_identified
+    license_or_usage: >
+      City of Atlanta provides the data for personal use as is. The City states
+      that the data are not guaranteed to be accurate, correct, or complete,
+      and that locations are approximate rather than survey grade. License text
+      read from the City GIS item information on 2026-11-30.
+    processing_performed: >
+      Downloaded the four selected neighborhood polygons as GeoJSON in
+      EPSG:4326 from the City MapServer. Dissolved them into the study polygon
+      and measured its area in EPSG:32616.
     known_limitations: >
-      No official Buckhead polygon is assumed. Phase 1 must select a City of
-      Atlanta neighborhood boundary, another planning boundary, or a
-      documented study polygon.
-    status: not_identified
+      There is no single official neighborhood named only Buckhead. The study
+      polygon is the union of the four official neighborhoods whose names
+      include Buckhead. The City's as-is terms say the features are not
+      guaranteed complete. The layer did not publish a vintage year in the
+      downloaded attributes.
+    status: retrieved
     data_class: public_source
     intended_use: Study-area polygon reused by every later phase.
   - id: bls_oes_wages

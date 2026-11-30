@@ -4,10 +4,10 @@ Phase 0 records decisions that are explicit and leaves later scientific choices 
 
 ## Recorded in configuration
 
-- The provisional place name is Buckhead, inside Fulton County, Georgia. This is a study choice, labeled `assumed_input`. It is not an official boundary.
-- Exchange coordinates will use EPSG:4326.
-- EPSG:32616 (WGS 84 / UTM zone 16N) is the candidate CRS for local distance and area. Its status is `pending_phase1_verification` because Atlanta is near the UTM zone 16/17 boundary.
-- Georgia and Fulton County are identified by Census FIPS codes `13`, `121`, and `13121`. The code list URL is the Census ANSI reference page. No boundary file was downloaded.
+- The study area is the union of the official City of Atlanta neighborhoods North Buckhead, Buckhead Forest, Buckhead Heights, and Buckhead Village. There is no single official neighborhood named only Buckhead. NPU B neighborhoods that do not include Buckhead in the name are outside the study polygon.
+- Exchange coordinates use EPSG:4326.
+- EPSG:32616 is the projected CRS. The dissolved polygon's centroid longitude is about -84.370, which is in UTM zone 16N, and the polygon does not cross into zone 17.
+- Georgia and Fulton County are identified by Census FIPS codes `13`, `121`, and `13121`. The neighborhood download did not fill FULLFIPS, so those codes are not a spatial proof of county membership.
 - Demand and simulation random seeds are reserved as `20261130`.
 - The demand scenario names are `low`, `medium`, and `high`, in that order.
 - The three delivery strategies are `store_anchored`, `zone_based`, and `dynamic_repositioning`, with the driver rules in `config/operations.yaml`.
@@ -16,6 +16,6 @@ Phase 0 records decisions that are explicit and leaves later scientific choices 
 
 ## Left unset
 
-No value is stored for the study polygon, store set, arrival rates, basket values, picking times, driver counts, shift hours, traffic multiplier, wages, fuel price, or any other operating cost. Null in the YAML files means the value is absent. It does not mean zero.
+The study polygon and the classified store set are saved. Arrival rates, basket values, picking times, driver counts, shift hours, the traffic multiplier, wages, fuel price, and other operating costs remain unset. Null in the YAML files means the value is absent. It does not mean zero.
 
 Household behavior, service targets, zone geometry, and revenue assumptions are not implied by this phase.

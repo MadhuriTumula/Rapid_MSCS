@@ -1,4 +1,5 @@
-"""Road-network and service-area calculations for Phases 2 and 4.
+"""Geographic calculations used by the research pipeline.
 
-This package is not implemented. Phase 0 does not measure distance or travel time.
+Phase 1 uses this package to check the projected CRS. Road-network analysis
+is a later phase.
 """

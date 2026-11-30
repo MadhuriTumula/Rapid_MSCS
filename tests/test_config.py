@@ -46,12 +46,23 @@ def _rewrite(project_copy: Path, file_name: str, mutate) -> None:
 def test_real_project_configuration_loads() -> None:
     config = load_project(PROJECT_ROOT)
     assert config.project_root == PROJECT_ROOT
-    assert config.study_area.status == "boundary_not_defined"
-    assert config.study_area.boundary_relative_path is None
-    assert config.study_area.boundary_path is None
+    assert config.study_area.status == "boundary_defined"
+    assert config.study_area.boundary_relative_path == "data/processed/boundaries/study_area.geojson"
+    assert config.study_area.selection.selected_names == (
+        "North Buckhead",
+        "Buckhead Forest",
+        "Buckhead Heights",
+        "Buckhead Village",
+    )
     assert config.study_area.storage_crs == "EPSG:4326"
     assert config.study_area.analysis_crs == "EPSG:32616"
-    assert config.study_area.analysis_crs_status == "pending_phase1_verification"
+    assert config.study_area.analysis_crs_status == "verified"
+    assert tuple(
+        item.osm_id for item in config.study_area.store_collection.confirmed_stores
+    ) == ("5735187122", "9453819821", "5899746387")
+    assert tuple(
+        item.osm_id for item in config.study_area.store_collection.excluded_stores
+    ) == ("8715823269",)
     assert config.study_area.geography.county_geoid == "13121"
     assert config.demand.random_seed == 20261130
     assert config.demand.scenario_names == ("low", "medium", "high")
@@ -68,8 +79,13 @@ def test_real_project_configuration_loads() -> None:
     assert config.costs.sourcing_status == "not_sourced"
     assert all(amount is None for _name, amount in config.costs.components)
     assert config.costs.amount("fuel") is None
-    assert all(item.date_accessed is None for item in config.data_sources.datasets)
-    assert all(item.status != "retrieved" for item in config.data_sources.datasets)
+    retrieved = {
+        item.id: item for item in config.data_sources.datasets if item.status == "retrieved"
+    }
+    assert set(retrieved) == {"openstreetmap_supermarkets", "atlanta_neighborhoods"}
+    assert retrieved["atlanta_neighborhoods"].date_accessed == "2026-11-30"
+    assert config.data_sources.dataset("acs_5_year").status == "not_retrieved"
+    assert config.data_sources.dataset("openstreetmap").date_accessed is None
 
 
 def test_data_source_register_matches_configuration() -> None:

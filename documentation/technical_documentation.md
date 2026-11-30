@@ -12,7 +12,16 @@ The repository root is the project root. Shared code is in `src/utils`.
 | `utils.config` | Load and validate the YAML configuration |
 | `utils.logging` | Write `logs/project.log` and a console handler without duplicating handlers |
 
-`IMPLEMENTED_PHASE` in `utils/__init__.py` is 0.
+`IMPLEMENTED_PHASE` in `utils/__init__.py` is 1.
+
+Phase 1 commands:
+
+```bash
+.venv/bin/python -m data_collection.phase1
+.venv/bin/python -m data_collection.phase1 --refresh
+```
+
+`data_collection.phase1` downloads the configured neighborhoods and the Overpass supermarket query, dissolves the study polygon, classifies candidates, and writes the map. Duplicate candidates use the same normalized name, or an unnamed point beside a named store, within `duplicate_distance_meters` in the projected CRS. A brand is never copied from a name. Confirmed and excluded stores must be present in the download; a confirmation cannot create a store.
 
 Later pipeline directories exist so the layout is stable. Their `__init__.py` files state that they are not implemented.
 

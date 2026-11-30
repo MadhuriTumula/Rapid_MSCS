@@ -14,4 +14,4 @@ The intended pipeline is:
 8. Apply a cost model whose inputs are sourced or explicitly assumed.
 9. Compare strategies under the same demand and geography, then vary parameters.
 
-Phases 1 through 13 will document each method as it is implemented. No method beyond configuration validation has been executed.
+Phase 1 dissolves four official City of Atlanta neighborhood polygons and classifies OpenStreetMap `shop=supermarket` features against that polygon. Duplicate distance is measured in EPSG:32616. A retailer page can confirm or exclude a downloaded record. It cannot add a store. Road networks, demand, dispatch, simulation, and cost methods are not implemented yet.

@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_6c6d7c96a24fbfc7764e55688ce16abe {
+                    position: relative;
+                    width: 100.0vw;
+                    height: 100.0vh;
+
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>/*
+ * Glyphicons Halflings -- the icon font used by folium's default Awesome Markers
+ * (Icon(prefix="glyphicon")). Extracted from Bootstrap 3's glyphicon rules only.
+ *
+ * folium previously loaded netdna's bootstrap-glyphicons.css, which despite its
+ * name ships a full Bootstrap-3 base stylesheet (normalize reset + global `body`
+ * rules) that leaked onto the host page (GH-1820). This file provides just the
+ * @font-face and .glyphicon/.glyphicon-* rules needed for the markers, with no
+ * page-wide side effects. Font files are served from jsDelivr.
+ */
+@font-face{font-family:'Glyphicons Halflings';src:url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.eot');src:url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.eot?#iefix') format('embedded-opentype'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.woff') format('woff'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.ttf') format('truetype'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.svg#glyphicons-halflingsregular') format('svg');}.glyphicon{position:relative;top:1px;display:inline-block;font-family:'Glyphicons Halflings';font-style:normal;font-weight:normal;line-height:1;-webkit-font-smoothing:antialiased;}
+.glyphicon-asterisk:before{content:"\2a";}
+.glyphicon-plus:before{content:"\2b";}
+.glyphicon-euro:before{content:"\20ac";}
+.glyphicon-minus:before{content:"\2212";}
+.glyphicon-cloud:before{content:"\2601";}
+.glyphicon-envelope:before{content:"\2709";}
+.glyphicon-pencil:before{content:"\270f";}
+.glyphicon-glass:before{content:"\e001";}
+.glyphicon-music:before{content:"\e002";}
+.glyphicon-search:before{content:"\e003";}
+.glyphicon-heart:before{content:"\e005";}
+.glyphicon-star:before{content:"\e006";}
+.glyphicon-star-empty:before{content:"\e007";}
+.glyphicon-user:before{content:"\e008";}
+.glyphicon-film:before{content:"\e009";}
+.glyphicon-th-large:before{content:"\e010";}
+.glyphicon-th:before{content:"\e011";}
+.glyphicon-th-list:before{content:"\e012";}
+.glyphicon-ok:before{content:"\e013";}
+.glyphicon-remove:before{content:"\e014";}
+.glyphicon-zoom-in:before{content:"\e015";}
+.glyphicon-zoom-out:before{content:"\e016";}
+.glyphicon-off:before{content:"\e017";}
+.glyphicon-signal:before{content:"\e018";}
+.glyphicon-cog:before{content:"\e019";}
+.glyphicon-trash:before{content:"\e020";}
+.glyphicon-home:before{content:"\e021";}
+.glyphicon-file:before{content:"\e022";}
+.glyphicon-time:before{content:"\e023";}
+.glyphicon-road:before{content:"\e024";}
+.glyphicon-download-alt:before{content:"\e025";}
+.glyphicon-download:before{content:"\e026";}
+.glyphicon-upload:before{content:"\e027";}
+.glyphicon-inbox:before{content:"\e028";}
+.glyphicon-play-circle:before{content:"\e029";}
+.glyphicon-repeat:before{content:"\e030";}
+.glyphicon-refresh:before{content:"\e031";}
+.glyphicon-list-alt:before{content:"\e032";}
+.glyphicon-flag:before{content:"\e034";}
+.glyphicon-headphones:before{content:"\e035";}
+.glyphicon-volume-off:before{content:"\e036";}
+.glyphicon-volume-down:before{content:"\e037";}
+.glyphicon-volume-up:before{content:"\e038";}
+.glyphicon-qrcode:before{content:"\e039";}
+.glyphicon-barcode:before{content:"\e040";}
+.glyphicon-tag:before{content:"\e041";}
+.glyphicon-tags:before{content:"\e042";}
+.glyphicon-book:before{content:"\e043";}
+.glyphicon-print:before{content:"\e045";}
+.glyphicon-font:before{content:"\e047";}
+.glyphicon-bold:before{content:"\e048";}
+.glyphicon-italic:before{content:"\e049";}
+.glyphicon-text-height:before{content:"\e050";}
+.glyphicon-text-width:before{content:"\e051";}
+.glyphicon-align-left:before{content:"\e052";}
+.glyphicon-align-center:before{content:"\e053";}
+.glyphicon-align-right:before{content:"\e054";}
+.glyphicon-align-justify:before{content:"\e055";}
+.glyphicon-list:before{content:"\e056";}
+.glyphicon-indent-left:before{content:"\e057";}
+.glyphicon-indent-right:before{content:"\e058";}
+.glyphicon-facetime-video:before{content:"\e059";}
+.glyphicon-picture:before{content:"\e060";}
+.glyphicon-map-marker:before{content:"\e062";}
+.glyphicon-adjust:before{content:"\e063";}
+.glyphicon-tint:before{content:"\e064";}
+.glyphicon-edit:before{content:"\e065";}
+.glyphicon-share:before{content:"\e066";}
+.glyphicon-check:before{content:"\e067";}
+.glyphicon-move:before{content:"\e068";}
+.glyphicon-step-backward:before{content:"\e069";}
+.glyphicon-fast-backward:before{content:"\e070";}
+.glyphicon-backward:before{content:"\e071";}
+.glyphicon-play:before{content:"\e072";}
+.glyphicon-pause:before{content:"\e073";}
+.glyphicon-stop:before{content:"\e074";}
+.glyphicon-forward:before{content:"\e075";}
+.glyphicon-fast-forward:before{content:"\e076";}
+.glyphicon-step-forward:before{content:"\e077";}
+.glyphicon-eject:before{content:"\e078";}
+.glyphicon-chevron-left:before{content:"\e079";}
+.glyphicon-chevron-right:before{content:"\e080";}
+.glyphicon-plus-sign:before{content:"\e081";}
+.glyphicon-minus-sign:before{content:"\e082";}
+.glyphicon-remove-sign:before{content:"\e083";}
+.glyphicon-ok-sign:before{content:"\e084";}
+.glyphicon-question-sign:before{content:"\e085";}
+.glyphicon-info-sign:before{content:"\e086";}
+.glyphicon-screenshot:before{content:"\e087";}
+.glyphicon-remove-circle:before{content:"\e088";}
+.glyphicon-ok-circle:before{content:"\e089";}
+.glyphicon-ban-circle:before{content:"\e090";}
+.glyphicon-arrow-left:before{content:"\e091";}
+.glyphicon-arrow-right:before{content:"\e092";}
+.glyphicon-arrow-up:before{content:"\e093";}
+.glyphicon-arrow-down:before{content:"\e094";}
+.glyphicon-share-alt:before{content:"\e095";}
+.glyphicon-resize-full:before{content:"\e096";}
+.glyphicon-resize-small:before{content:"\e097";}
+.glyphicon-exclamation-sign:before{content:"\e101";}
+.glyphicon-gift:before{content:"\e102";}
+.glyphicon-leaf:before{content:"\e103";}
+.glyphicon-eye-open:before{content:"\e105";}
+.glyphicon-eye-close:before{content:"\e106";}
+.glyphicon-warning-sign:before{content:"\e107";}
+.glyphicon-plane:before{content:"\e108";}
+.glyphicon-random:before{content:"\e110";}
+.glyphicon-comment:before{content:"\e111";}
+.glyphicon-magnet:before{content:"\e112";}
+.glyphicon-chevron-up:before{content:"\e113";}
+.glyphicon-chevron-down:before{content:"\e114";}
+.glyphicon-retweet:before{content:"\e115";}
+.glyphicon-shopping-cart:before{content:"\e116";}
+.glyphicon-folder-close:before{content:"\e117";}
+.glyphicon-folder-open:before{content:"\e118";}
+.glyphicon-resize-vertical:before{content:"\e119";}
+.glyphicon-resize-horizontal:before{content:"\e120";}
+.glyphicon-hdd:before{content:"\e121";}
+.glyphicon-bullhorn:before{content:"\e122";}
+.glyphicon-certificate:before{content:"\e124";}
+.glyphicon-thumbs-up:before{content:"\e125";}
+.glyphicon-thumbs-down:before{content:"\e126";}
+.glyphicon-hand-right:before{content:"\e127";}
+.glyphicon-hand-left:before{content:"\e128";}
+.glyphicon-hand-up:before{content:"\e129";}
+.glyphicon-hand-down:before{content:"\e130";}
+.glyphicon-circle-arrow-right:before{content:"\e131";}
+.glyphicon-circle-arrow-left:before{content:"\e132";}
+.glyphicon-circle-arrow-up:before{content:"\e133";}
+.glyphicon-circle-arrow-down:before{content:"\e134";}
+.glyphicon-globe:before{content:"\e135";}
+.glyphicon-tasks:before{content:"\e137";}
+.glyphicon-filter:before{content:"\e138";}
+.glyphicon-fullscreen:before{content:"\e140";}
+.glyphicon-dashboard:before{content:"\e141";}
+.glyphicon-heart-empty:before{content:"\e143";}
+.glyphicon-link:before{content:"\e144";}
+.glyphicon-phone:before{content:"\e145";}
+.glyphicon-usd:before{content:"\e148";}
+.glyphicon-gbp:before{content:"\e149";}
+.glyphicon-sort:before{content:"\e150";}
+.glyphicon-sort-by-alphabet:before{content:"\e151";}
+.glyphicon-sort-by-alphabet-alt:before{content:"\e152";}
+.glyphicon-sort-by-order:before{content:"\e153";}
+.glyphicon-sort-by-order-alt:before{content:"\e154";}
+.glyphicon-sort-by-attributes:before{content:"\e155";}
+.glyphicon-sort-by-attributes-alt:before{content:"\e156";}
+.glyphicon-unchecked:before{content:"\e157";}
+.glyphicon-expand:before{content:"\e158";}
+.glyphicon-collapse-down:before{content:"\e159";}
+.glyphicon-collapse-up:before{content:"\e160";}
+.glyphicon-log-in:before{content:"\e161";}
+.glyphicon-flash:before{content:"\e162";}
+.glyphicon-log-out:before{content:"\e163";}
+.glyphicon-new-window:before{content:"\e164";}
+.glyphicon-record:before{content:"\e165";}
+.glyphicon-save:before{content:"\e166";}
+.glyphicon-open:before{content:"\e167";}
+.glyphicon-saved:before{content:"\e168";}
+.glyphicon-import:before{content:"\e169";}
+.glyphicon-export:before{content:"\e170";}
+.glyphicon-send:before{content:"\e171";}
+.glyphicon-floppy-disk:before{content:"\e172";}
+.glyphicon-floppy-saved:before{content:"\e173";}
+.glyphicon-floppy-remove:before{content:"\e174";}
+.glyphicon-floppy-save:before{content:"\e175";}
+.glyphicon-floppy-open:before{content:"\e176";}
+.glyphicon-credit-card:before{content:"\e177";}
+.glyphicon-transfer:before{content:"\e178";}
+.glyphicon-cutlery:before{content:"\e179";}
+.glyphicon-header:before{content:"\e180";}
+.glyphicon-compressed:before{content:"\e181";}
+.glyphicon-earphone:before{content:"\e182";}
+.glyphicon-phone-alt:before{content:"\e183";}
+.glyphicon-tower:before{content:"\e184";}
+.glyphicon-stats:before{content:"\e185";}
+.glyphicon-sd-video:before{content:"\e186";}
+.glyphicon-hd-video:before{content:"\e187";}
+.glyphicon-subtitles:before{content:"\e188";}
+.glyphicon-sound-stereo:before{content:"\e189";}
+.glyphicon-sound-dolby:before{content:"\e190";}
+.glyphicon-sound-5-1:before{content:"\e191";}
+.glyphicon-sound-6-1:before{content:"\e192";}
+.glyphicon-sound-7-1:before{content:"\e193";}
+.glyphicon-copyright-mark:before{content:"\e194";}
+.glyphicon-registration-mark:before{content:"\e195";}
+.glyphicon-cloud-download:before{content:"\e197";}
+.glyphicon-cloud-upload:before{content:"\e198";}
+.glyphicon-tree-conifer:before{content:"\e199";}
+.glyphicon-tree-deciduous:before{content:"\e200";}
+.glyphicon-briefcase:before{content:"\1f4bc";}
+.glyphicon-calendar:before{content:"\1f4c5";}
+.glyphicon-pushpin:before{content:"\1f4cc";}
+.glyphicon-paperclip:before{content:"\1f4ce";}
+.glyphicon-camera:before{content:"\1f4f7";}
+.glyphicon-lock:before{content:"\1f512";}
+.glyphicon-bell:before{content:"\1f514";}
+.glyphicon-bookmark:before{content:"\1f516";}
+.glyphicon-fire:before{content:"\1f525";}
+.glyphicon-wrench:before{content:"\1f527";}
+</style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+</head>
+<body>
+    
+    <div style='position:fixed;bottom:24px;left:24px;z-index:9999;background:white;padding:8px 12px;border:1px solid #ccc;font-size:13px'><strong>Official Buckhead-named neighborhoods, City of Atlanta</strong><br>Boundary: City of Atlanta official neighborhoods, derived union.<br>Stores: OpenStreetMap shop=supermarket. Green is selected. Gray is excluded.</div>
+    
+            <div class="folium-map" id="map_6c6d7c96a24fbfc7764e55688ce16abe" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_6c6d7c96a24fbfc7764e55688ce16abe = L.map(
+                "map_6c6d7c96a24fbfc7764e55688ce16abe",
+                {
+                    center: [33.86002766317255, -84.37044322305692],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 13,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+            L.control.scale().addTo(map_6c6d7c96a24fbfc7764e55688ce16abe);
+
+            
+
+        
+    
+            var tile_layer_f547894ad983f1d6106f1a0a89e5a831 = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_f547894ad983f1d6106f1a0a89e5a831.addTo(map_6c6d7c96a24fbfc7764e55688ce16abe);
+        
+    
+        function geo_json_f85e00985106e7c7c56e85efca2b5a22_styler(feature) {
+            switch(feature.id) {
+                default:
+                    return {"color": "#1f4e79", "fillColor": "#1f4e79", "fillOpacity": 0.08, "weight": 2};
+            }
+        }
+
+        function geo_json_f85e00985106e7c7c56e85efca2b5a22_onEachFeature(feature, layer) {
+            (function propagate(parent){
+                if (typeof parent.eachLayer !== "function") {return;}
+                parent.eachLayer(function (child) {
+                    if (child.feature === undefined) { child.feature = feature; }
+                    propagate(child);
+                })
+            })(layer)
+
+            layer.on({
+            });
+        };
+        var geo_json_f85e00985106e7c7c56e85efca2b5a22 = L.geoJson(null, {
+                onEachFeature: geo_json_f85e00985106e7c7c56e85efca2b5a22_onEachFeature,
+            
+                style: geo_json_f85e00985106e7c7c56e85efca2b5a22_styler,
+            ...{
+}
+        });
+
+        function geo_json_f85e00985106e7c7c56e85efca2b5a22_add (data) {
+            geo_json_f85e00985106e7c7c56e85efca2b5a22
+                .addData(data);
+        }
+            geo_json_f85e00985106e7c7c56e85efca2b5a22_add({"features": [{"geometry": {"coordinates": [[[[-84.37124842221691, 33.84343919322468], [-84.37114439021715, 33.84321496323735], [-84.37098932413382, 33.8428998519308], [-84.37056396530586, 33.84201440287378], [-84.36927263915075, 33.83947507639975], [-84.36829819522696, 33.83754193144211], [-84.3680547056074, 33.83697178297416], [-84.37299549976407, 33.837045707162304], [-84.37636144945417, 33.83702727690139], [-84.38142267779764, 33.837096136770924], [-84.38104793025363, 33.837964504908776], [-84.37984923871764, 33.83941552154056], [-84.37931222518337, 33.84062921330784], [-84.3788470277529, 33.84225969571426], [-84.37932191595358, 33.84361664624594], [-84.37948516267784, 33.84408310052867], [-84.37965323859822, 33.84426929061435], [-84.38151244207876, 33.84632879333203], [-84.38192988393362, 33.84679119072612], [-84.38251360651307, 33.8480817572441], [-84.3827052733351, 33.848916882441436], [-84.38292445859608, 33.84987189345935], [-84.38306320773218, 33.85118060293664], [-84.38268271243395, 33.853287115570936], [-84.38265953347768, 33.854328912660534], [-84.38264519518408, 33.85574334024158], [-84.38260253211193, 33.85623639132658], [-84.38219360943881, 33.85692318665859], [-84.38098864618134, 33.85850756673745], [-84.38074549071457, 33.85908167661377], [-84.3804172577594, 33.8612086688959], [-84.38025577892496, 33.86250678764182], [-84.38026583037026, 33.862905258761025], [-84.38033947488819, 33.86337507363948], [-84.380691725243, 33.86459878660867], [-84.38092590868872, 33.8657014394848], [-84.38107236560806, 33.866961921124435], [-84.3810905709751, 33.868643444556795], [-84.38107240745501, 33.87027315865131], [-84.3810396793808, 33.87299599298283], [-84.38093171379803, 33.874288864200956], [-84.3807575290112, 33.87516846825371], [-84.3799431052703, 33.87686151722783], [-84.37984980977619, 33.87710558055976], [-84.37978981382956, 33.87749111892864], [-84.37981037114425, 33.878152976123225], [-84.37893073966099, 33.87815440875543], [-84.37819344772277, 33.87815440881909], [-84.37807699746278, 33.87815433455298], [-84.37761025378727, 33.878154034395095], [-84.37749328639858, 33.87815511095163], [-84.37737879103163, 33.87815566292564], [-84.37727368822978, 33.87815569743113], [-84.3771497949109, 33.878154134684785], [-84.37703529276682, 33.87815192553814], [-84.37675271486098, 33.87813488789045], [-84.37653851478844, 33.87812116839916], [-84.37644047436626, 33.87811377780656], [-84.37636342307931, 33.878108821907574], [-84.37624275346099, 33.87810243441423], [-84.376142251177, 33.87809882653258], [-84.37604257597037, 33.87809659125886], [-84.3759420795707, 33.87809538787039], [-84.37584158736418, 33.87809590201177], [-84.37575308219247, 33.87809726220679], [-84.37564061023869, 33.87810036527409], [-84.3749532133826, 33.878095613389156], [-84.37408375588835, 33.878089598095], [-84.3736422595327, 33.8780961803118], [-84.37350099670067, 33.87809675289987], [-84.37330947069837, 33.87809364708841], [-84.3726652545685, 33.878088571992556], [-84.37205080528855, 33.87808372793717], [-84.37027341089629, 33.87806945433605], [-84.37017186695186, 33.87806863838139], [-84.36958079116306, 33.87806379930977], [-84.36848901554922, 33.878029516783386], [-84.36843156260603, 33.87807622100786], [-84.36781363364366, 33.878395633598956], [-84.36774529693157, 33.87843095676743], [-84.36743897167052, 33.87853217813099], [-84.36765382172368, 33.878972698787436], [-84.36771854242556, 33.879105397166285], [-84.36761176554397, 33.879124558005515], [-84.36751624148786, 33.87914169967899], [-84.36746205594109, 33.87921873821308], [-84.36741587899674, 33.879276177410844], [-84.36727995061612, 33.87941420410312], [-84.36720997695939, 33.87947017442293], [-84.3671200611839, 33.879507854974015], [-84.3670012022248, 33.879534393198355], [-84.36680714591571, 33.879577635471094], [-84.36673621427131, 33.879609619019725], [-84.36667907304958, 33.87965735248436], [-84.36661236910733, 33.87984412667735], [-84.36655676314412, 33.879918938264794], [-84.36648767351404, 33.87996405192802], [-84.36640557225914, 33.88001779908133], [-84.36630399690138, 33.88004068042903], [-84.36612869264508, 33.8800360864508], [-84.36602241276145, 33.8800283573872], [-84.36593095900032, 33.88002060425851], [-84.36574105789897, 33.88005142258957], [-84.36496562705858, 33.8800765518106], [-84.36477491668957, 33.88008015674287], [-84.36420955344684, 33.88009084441182], [-84.36409831064813, 33.880092946784714], [-84.36281585472983, 33.87869822338194], [-84.36291814315662, 33.878584316259996], [-84.36296410619971, 33.87852483596628], [-84.36301710120274, 33.87845125275926], [-84.36308199229673, 33.87837145181095], [-84.36297718046195, 33.87828436285839], [-84.36293087778147, 33.87820817431032], [-84.36290185117127, 33.878122339565685], [-84.3628135164559, 33.87803625570337], [-84.36270047681924, 33.87795295926964], [-84.36269776345443, 33.87784750084774], [-84.36260030253436, 33.87775389275336], [-84.36254161729529, 33.877644382984435], [-84.36249348860287, 33.877550263593584], [-84.36244973050596, 33.877445285128566], [-84.36239334604382, 33.8773618343643], [-84.36232276149154, 33.877263049426986], [-84.36226870928529, 33.87719964461603], [-84.3622004398101, 33.87711099664958], [-84.36212784476827, 33.87701682305589], [-84.36206719546857, 33.87693816298936], [-84.35983765275834, 33.87704198700162], [-84.35983616669124, 33.8778279739224], [-84.35983579974088, 33.87804748628106], [-84.35792235209902, 33.87802273282507], [-84.35772316732456, 33.877244696771335], [-84.3578432237258, 33.87569932693991], [-84.3578893447815, 33.87399643614857], [-84.35795120604928, 33.873556485855666], [-84.3581806970563, 33.87192431095166], [-84.35857211887475, 33.87029004743199], [-84.35865189841375, 33.86972309534918], [-84.35827663981378, 33.86878981587581], [-84.35788864144155, 33.867910225837754], [-84.35795749456284, 33.86206831363765], [-84.35805309401466, 33.85401964491952], [-84.35956130698396, 33.85369486187635], [-84.3597711011089, 33.85352892809074], [-84.36003742788205, 33.853318278550326], [-84.36064433381796, 33.85218981185459], [-84.36093470713976, 33.85170297589622], [-84.36193909965216, 33.85059598381441], [-84.36288359400169, 33.849620470483025], [-84.36315497582433, 33.84946510735759], [-84.36456022558556, 33.84894825846836], [-84.36502724306652, 33.84895712483751], [-84.36552038782149, 33.848962171221544], [-84.36582359168352, 33.84888000386545], [-84.3663832862369, 33.848645374872795], [-84.36668021113744, 33.848347257954956], [-84.36741789093107, 33.84768186721982], [-84.36756292523684, 33.84755175667123], [-84.36789096797754, 33.847163743784336], [-84.36816408572143, 33.84670228637569], [-84.36829097037788, 33.84638569005009], [-84.36842411488298, 33.84592926930537], [-84.36855348813742, 33.84562091682378], [-84.36876440150415, 33.845322387392265], [-84.36909718688094, 33.8450277852637], [-84.36926326835678, 33.84492342237617], [-84.37138035342913, 33.84372537282064], [-84.37131189770184, 33.84357440817358], [-84.37124842221691, 33.84343919322468]]], [[[-84.35335893191989, 33.848545596320996], [-84.35339747987406, 33.848474083712425], [-84.3534426150303, 33.84840496579092], [-84.3534927020764, 33.84833859035641], [-84.35354855653114, 33.848275296987424], [-84.35360936036497, 33.84821508781832], [-84.35367428732334, 33.84815865204808], [-84.3537449885784, 33.84810598536145], [-84.35381899318517, 33.848057777649316], [-84.35389629716622, 33.84801368899269], [-84.35504197448276, 33.84741240946039], [-84.35656934108987, 33.846610763162964], [-84.35668941705035, 33.84654633794185], [-84.3568094911885, 33.84648019587944], [-84.3568884404302, 33.84643576017946], [-84.35698630028148, 33.84637927183825], [-84.35714750248285, 33.84629416752734], [-84.35790397277452, 33.8472923180316], [-84.35795928512775, 33.84735750119004], [-84.35801212658181, 33.84741993995278], [-84.3587622973233, 33.84853729541448], [-84.35902172204115, 33.8489254201194], [-84.3590985346576, 33.84902835880989], [-84.3591439584174, 33.84908840486797], [-84.35918116451911, 33.849156364828474], [-84.35929194817753, 33.84935268657699], [-84.3600851334202, 33.8505421085033], [-84.35957266984249, 33.85078612747316], [-84.35949945701088, 33.85081887512669], [-84.35942623517926, 33.85084956520472], [-84.35934313910805, 33.85088061149281], [-84.35925920796066, 33.85090891443256], [-84.35918103044199, 33.85093205003908], [-84.3586508823836, 33.85107652721723], [-84.35857122086064, 33.85109823564623], [-84.35846753077213, 33.85112759667479], [-84.35836466574747, 33.85115867576358], [-84.3581433139137, 33.85122875813139], [-84.35804786051766, 33.85126016536265], [-84.35795077180802, 33.85129535654191], [-84.35785862497218, 33.8513315678518], [-84.35778376028459, 33.851362603026985], [-84.35769409146121, 33.85140327710411], [-84.3576101847874, 33.851442568991175], [-84.35753451415536, 33.85148253602214], [-84.35746544092167, 33.85152592624666], [-84.35738015491575, 33.85158312671156], [-84.35675470747265, 33.85095303919557], [-84.3560413348481, 33.85025085751167], [-84.35529624588251, 33.849648206386576], [-84.35463584097724, 33.8491881118316], [-84.35324257684486, 33.84884424571976], [-84.35332860842293, 33.84861159915321], [-84.35335893191989, 33.848545596320996]]]], "type": "MultiPolygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
+
+        
+    
+            geo_json_f85e00985106e7c7c56e85efca2b5a22.bindTooltip(
+                `<div>
+                     Study area: union of official Buckhead-named neighborhoods
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            geo_json_f85e00985106e7c7c56e85efca2b5a22.addTo(map_6c6d7c96a24fbfc7764e55688ce16abe);
+        
+    
+            var feature_group_e1772fb4961228a13fffcd283360c58d = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var circle_marker_ea26bea43efd3b8b92dbe993ac2876f2 = L.circleMarker(
+                [33.8455819, -84.3743372],
+                {"bubblingMouseEvents": true, "color": "#0b6e4f", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#0b6e4f", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(feature_group_e1772fb4961228a13fffcd283360c58d);
+        
+    
+        var popup_9d60f749f98fad1037efc822093f36ce = L.popup({
+  "maxWidth": 320,
+});
+
+        
+            
+                var html_469d261d2345ce8ba374b1127da6d4c9 = $(`<div id="html_469d261d2345ce8ba374b1127da6d4c9" style="width: 100.0%; height: 100.0%;"><div><strong>OSM id:</strong> node/5735187122</div><div><strong>Name:</strong> Publix</div><div><strong>Brand:</strong> Publix</div><div><strong>Operator:</strong> not provided</div><div><strong>Address:</strong> 3330 Piedmont Road Northeast, 30305</div><div><strong>Status:</strong> confirmed</div><div><strong>Note:</strong> Matched to Publix Buckhead Landing store page on 2026-11-30. Publix lists store 1867 at 3330 Piedmont Rd NE, Atlanta, GA 30305-1726. That address matches the OSM record.</div></div>`)[0];
+                popup_9d60f749f98fad1037efc822093f36ce.setContent(html_469d261d2345ce8ba374b1127da6d4c9);
+            
+        
+
+        circle_marker_ea26bea43efd3b8b92dbe993ac2876f2.bindPopup(popup_9d60f749f98fad1037efc822093f36ce)
+        ;
+
+        
+    
+    
+            circle_marker_ea26bea43efd3b8b92dbe993ac2876f2.bindTooltip(
+                `<div>
+                     Publix
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_58824ea30c31f8f7435192df8bebad3c = L.circleMarker(
+                [33.8408678, -84.3751232],
+                {"bubblingMouseEvents": true, "color": "#0b6e4f", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#0b6e4f", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(feature_group_e1772fb4961228a13fffcd283360c58d);
+        
+    
+        var popup_baea9d07571839b6290bc37cfe6c7cda = L.popup({
+  "maxWidth": 320,
+});
+
+        
+            
+                var html_325285d60535561a1b6385198a87c401 = $(`<div id="html_325285d60535561a1b6385198a87c401" style="width: 100.0%; height: 100.0%;"><div><strong>OSM id:</strong> node/5899746387</div><div><strong>Name:</strong> Trader Joe's</div><div><strong>Brand:</strong> Trader Joe's</div><div><strong>Operator:</strong> not provided</div><div><strong>Address:</strong> 3183 Peachtree Road, Atlanta 30305</div><div><strong>Status:</strong> confirmed</div><div><strong>Note:</strong> Matched to Trader Joe's Buckhead store page on 2026-11-30. Trader Joe's lists store 735 at 3183 Peachtree Rd, Atlanta, GA 30305. That address matches the OSM record.</div></div>`)[0];
+                popup_baea9d07571839b6290bc37cfe6c7cda.setContent(html_325285d60535561a1b6385198a87c401);
+            
+        
+
+        circle_marker_58824ea30c31f8f7435192df8bebad3c.bindPopup(popup_baea9d07571839b6290bc37cfe6c7cda)
+        ;
+
+        
+    
+    
+            circle_marker_58824ea30c31f8f7435192df8bebad3c.bindTooltip(
+                `<div>
+                     Trader Joe's
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_1b1e2ef97e2c83eb8eda5af4ccfa58a4 = L.circleMarker(
+                [33.871177, -84.3791037],
+                {"bubblingMouseEvents": true, "color": "#0b6e4f", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#0b6e4f", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(feature_group_e1772fb4961228a13fffcd283360c58d);
+        
+    
+        var popup_4862eca17a12bcb51452c32fde90e55e = L.popup({
+  "maxWidth": 320,
+});
+
+        
+            
+                var html_7d12befa9ab5793d86ac99341365b092 = $(`<div id="html_7d12befa9ab5793d86ac99341365b092" style="width: 100.0%; height: 100.0%;"><div><strong>OSM id:</strong> node/9453819821</div><div><strong>Name:</strong> Publix</div><div><strong>Brand:</strong> Publix</div><div><strong>Operator:</strong> not provided</div><div><strong>Address:</strong> 4279 Roswell Road Northeast, Atlanta 30342-3769</div><div><strong>Status:</strong> confirmed</div><div><strong>Note:</strong> Matched to Publix Chastain Square store page on 2026-11-30. Publix lists store 718 at 4279 Roswell Rd NE, Atlanta, GA 30342-3769. That address matches the OSM record.</div></div>`)[0];
+                popup_4862eca17a12bcb51452c32fde90e55e.setContent(html_7d12befa9ab5793d86ac99341365b092);
+            
+        
+
+        circle_marker_1b1e2ef97e2c83eb8eda5af4ccfa58a4.bindPopup(popup_4862eca17a12bcb51452c32fde90e55e)
+        ;
+
+        
+    
+    
+            circle_marker_1b1e2ef97e2c83eb8eda5af4ccfa58a4.bindTooltip(
+                `<div>
+                     Publix
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_699226466eba37255f84a2707a746ce3 = L.circleMarker(
+                [33.874384500000005, -84.37992940630264],
+                {"bubblingMouseEvents": true, "color": "#0b6e4f", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#0b6e4f", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(feature_group_e1772fb4961228a13fffcd283360c58d);
+        
+    
+        var popup_f595a37568b8eafe5f581c9c1ea594a8 = L.popup({
+  "maxWidth": 320,
+});
+
+        
+            
+                var html_9655ef064d5f8d5afd45cc3f9b8663a0 = $(`<div id="html_9655ef064d5f8d5afd45cc3f9b8663a0" style="width: 100.0%; height: 100.0%;"><div><strong>OSM id:</strong> way/775655481</div><div><strong>Name:</strong> The Fresh Market</div><div><strong>Brand:</strong> The Fresh Market</div><div><strong>Operator:</strong> not provided</div><div><strong>Address:</strong> 4405 Roswell Road Northeast, Atlanta 30342</div><div><strong>Status:</strong> potential</div><div><strong>Note:</strong> Checked The Fresh Market store page cited by OpenStreetMap on 2026-11-30. The page did not return a readable street address, so this OSM record stays a potential store rather than a confirmed one.</div></div>`)[0];
+                popup_f595a37568b8eafe5f581c9c1ea594a8.setContent(html_9655ef064d5f8d5afd45cc3f9b8663a0);
+            
+        
+
+        circle_marker_699226466eba37255f84a2707a746ce3.bindPopup(popup_f595a37568b8eafe5f581c9c1ea594a8)
+        ;
+
+        
+    
+    
+            circle_marker_699226466eba37255f84a2707a746ce3.bindTooltip(
+                `<div>
+                     The Fresh Market
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            feature_group_e1772fb4961228a13fffcd283360c58d.addTo(map_6c6d7c96a24fbfc7764e55688ce16abe);
+        
+    
+            var feature_group_5921399adc0d04f8293d156015b4e147 = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var circle_marker_1276ddada5d188b26279f9fb28e6720a = L.circleMarker(
+                [33.8511259, -84.3594776],
+                {"bubblingMouseEvents": true, "color": "#6b7280", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#6b7280", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_5921399adc0d04f8293d156015b4e147);
+        
+    
+        var popup_85d78e3712bf0b2d992d6d27d13bd506 = L.popup({
+  "maxWidth": 320,
+});
+
+        
+            
+                var html_774fedf8b392f3b6833dae1aaca0e7dc = $(`<div id="html_774fedf8b392f3b6833dae1aaca0e7dc" style="width: 100.0%; height: 100.0%;"><div><strong>OSM id:</strong> node/3177347161</div><div><strong>Name:</strong> Publix</div><div><strong>Brand:</strong> Publix</div><div><strong>Operator:</strong> Publix</div><div><strong>Address:</strong> 3535 Peachtree Road Northeast, Atlanta 30326-3287</div><div><strong>Status:</strong> excluded_outside</div><div><strong>Note:</strong> The representative point is outside the study polygon.</div></div>`)[0];
+                popup_85d78e3712bf0b2d992d6d27d13bd506.setContent(html_774fedf8b392f3b6833dae1aaca0e7dc);
+            
+        
+
+        circle_marker_1276ddada5d188b26279f9fb28e6720a.bindPopup(popup_85d78e3712bf0b2d992d6d27d13bd506)
+        ;
+
+        
+    
+    
+            circle_marker_1276ddada5d188b26279f9fb28e6720a.bindTooltip(
+                `<div>
+                     Publix
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_2bfe86542f5383f624fec5dd76477f93 = L.circleMarker(
+                [33.8410716, -84.3733111],
+                {"bubblingMouseEvents": true, "color": "#6b7280", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#6b7280", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_5921399adc0d04f8293d156015b4e147);
+        
+    
+        var popup_d4418536260784b631e0bd7c1fb2ccc6 = L.popup({
+  "maxWidth": 320,
+});
+
+        
+            
+                var html_7980107eaed9e1e75453181ff7dd3b24 = $(`<div id="html_7980107eaed9e1e75453181ff7dd3b24" style="width: 100.0%; height: 100.0%;"><div><strong>OSM id:</strong> node/8715823269</div><div><strong>Name:</strong> ALDI</div><div><strong>Brand:</strong> ALDI</div><div><strong>Operator:</strong> not provided</div><div><strong>Address:</strong> 3221 Peachtree Road, Atlanta 30305</div><div><strong>Status:</strong> excluded_retailer_record</div><div><strong>Note:</strong> Retailer record from ALDI US available properties on 2026-11-30. ALDI lists 3221 Peachtree Road, Atlanta, GA 30305 as a building for sublease on its available-properties page. The OSM supermarket tag is not treated as an operating store.</div></div>`)[0];
+                popup_d4418536260784b631e0bd7c1fb2ccc6.setContent(html_7980107eaed9e1e75453181ff7dd3b24);
+            
+        
+
+        circle_marker_2bfe86542f5383f624fec5dd76477f93.bindPopup(popup_d4418536260784b631e0bd7c1fb2ccc6)
+        ;
+
+        
+    
+    
+            circle_marker_2bfe86542f5383f624fec5dd76477f93.bindTooltip(
+                `<div>
+                     ALDI
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_1314b017295f9fa7b9928fb09b2a2e0d = L.circleMarker(
+                [33.84088355, -84.38137364981958],
+                {"bubblingMouseEvents": true, "color": "#6b7280", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#6b7280", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5, "stroke": true, "weight": 3}
+            ).addTo(feature_group_5921399adc0d04f8293d156015b4e147);
+        
+    
+        var popup_bfb1d55566d60d841850cc0c90ba10ce = L.popup({
+  "maxWidth": 320,
+});
+
+        
+            
+                var html_d0b15c3875ab973e5f352a4ddc71902a = $(`<div id="html_d0b15c3875ab973e5f352a4ddc71902a" style="width: 100.0%; height: 100.0%;"><div><strong>OSM id:</strong> way/231824501</div><div><strong>Name:</strong> Whole Foods Market</div><div><strong>Brand:</strong> Whole Foods Market</div><div><strong>Operator:</strong> not provided</div><div><strong>Address:</strong> 77 West Paces Ferry Road Northwest, Atlanta 30305</div><div><strong>Status:</strong> excluded_outside</div><div><strong>Note:</strong> The representative point is outside the study polygon.</div></div>`)[0];
+                popup_bfb1d55566d60d841850cc0c90ba10ce.setContent(html_d0b15c3875ab973e5f352a4ddc71902a);
+            
+        
+
+        circle_marker_1314b017295f9fa7b9928fb09b2a2e0d.bindPopup(popup_bfb1d55566d60d841850cc0c90ba10ce)
+        ;
+
+        
+    
+    
+            circle_marker_1314b017295f9fa7b9928fb09b2a2e0d.bindTooltip(
+                `<div>
+                     Whole Foods Market
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            feature_group_5921399adc0d04f8293d156015b4e147.addTo(map_6c6d7c96a24fbfc7764e55688ce16abe);
+        
+    
+            var layer_control_a5cdbeadff5f7844e02af467956cd49b_layers = {
+                base_layers : {
+                    "openstreetmap" : tile_layer_f547894ad983f1d6106f1a0a89e5a831,
+                },
+                overlays :  {
+                    "Study area" : geo_json_f85e00985106e7c7c56e85efca2b5a22,
+                    "Selected stores" : feature_group_e1772fb4961228a13fffcd283360c58d,
+                    "Excluded candidates" : feature_group_5921399adc0d04f8293d156015b4e147,
+                },
+            };
+            let layer_control_a5cdbeadff5f7844e02af467956cd49b = L.control.layers(
+                layer_control_a5cdbeadff5f7844e02af467956cd49b_layers.base_layers,
+                layer_control_a5cdbeadff5f7844e02af467956cd49b_layers.overlays,
+                {
+  "position": "topright",
+  "collapsed": false,
+  "autoZIndex": true,
+}
+            ).addTo(map_6c6d7c96a24fbfc7764e55688ce16abe);
+
+        
+</script>
+</html>

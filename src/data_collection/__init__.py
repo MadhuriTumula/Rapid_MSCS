@@ -1,4 +1,5 @@
-"""Public data collection for Phases 1 and 2.
+"""Public data collection.
 
-This package is not implemented. Phase 0 does not download data.
+Phase 1 downloads City of Atlanta neighborhoods and OpenStreetMap supermarkets.
+Road, census, and building downloads remain for Phase 2.
 """

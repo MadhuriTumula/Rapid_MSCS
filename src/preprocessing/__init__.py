@@ -1,4 +1,4 @@
-"""Cleaning of retrieved geographic and census data.
+"""Cleaning of retrieved geographic data.
 
-This package is not implemented. Phase 0 does not transform source data.
+Phase 1 classifies supermarket candidates. Census cleaning remains for Phase 2.
 """

@@ -1,4 +1,4 @@
-"""Maps and charts produced by later phases.
+"""Maps and charts.
 
-This package is not implemented. The Streamlit dashboard is a separate Phase 11 layer.
+Phase 1 writes the store-location map. The Streamlit dashboard remains Phase 11.
 """

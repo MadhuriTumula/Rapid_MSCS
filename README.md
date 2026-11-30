@@ -8,9 +8,9 @@ The authoritative requirements are in [PROJECT_SPECIFICATION.md](PROJECT_SPECIFI
 
 ## Current status
 
-Implemented phase: **0**.
+Implemented phase: **1**.
 
-Phases 1 through 13 are not started. `src/utils` is the only package with behavior. The other packages under `src/` are placeholders.
+Phase 1 defines the study polygon from four official City of Atlanta neighborhoods and classifies OpenStreetMap supermarkets. Phases 2 through 13 are not started.
 
 ## Environment
 
@@ -25,7 +25,7 @@ python -m pip install -r requirements.txt
 python -m pip install -e . --no-deps --no-build-isolation
 ```
 
-Phase 0 installs PyYAML 6.0.3 and pytest 9.1.1. GeoPandas, OSMnx, OR-Tools, SimPy, and Streamlit are listed as optional groups in [pyproject.toml](pyproject.toml). They are not installed until the phase that needs them.
+Installed packages are pinned in [requirements.txt](requirements.txt). Phase 1 adds GeoPandas, pandas, and Folium. OSMnx remains an optional extra until the road-network phase. OR-Tools, SimPy, and Streamlit are still optional and are not installed.
 
 ## Commands
 
@@ -41,6 +41,15 @@ Run these from the repository root:
 
 `load_project()` reads `config/` and raises an error if a file is missing, empty, or contains an unknown key. A null configuration value means the value has not been set. It is not zero.
 
+Run Phase 1 from the repository root:
+
+```bash
+.venv/bin/python -m data_collection.phase1
+.venv/bin/python -m data_collection.phase1 --refresh
+```
+
+`--refresh` downloads the neighborhood service and Overpass again. Without it, the saved raw files are reused. The study polygon is `data/processed/boundaries/study_area.geojson`. The store map is `results/maps/store_locations_map.html`.
+
 Logs are written to `logs/project.log` after `configure_logging()` is called. Phase 0 does not run a pipeline, so importing the configuration does not create a log entry.
 
 ## Layout
@@ -53,7 +62,7 @@ Raw downloads under `data/raw/` are not committed. Each raw subdirectory keeps a
 
 ## Research integrity
 
-Phase 0 does not define a study polygon, store list, wage, fuel price, or demand rate. Buckhead is a provisional place name. `EPSG:32616` is a candidate projected CRS and is marked `pending_phase1_verification`. Census FIPS codes `13`, `121`, and `13121` identify Georgia and Fulton County. They are not a boundary.
+The study polygon is the union of four official City of Atlanta neighborhoods whose names include Buckhead. It is not a geocoded place outline. `EPSG:32616` was checked against that polygon's centroid. Census FIPS codes `13`, `121`, and `13121` identify Georgia and Fulton County. The neighborhood service returned no FULLFIPS value. Wages, fuel prices, and demand rates are still unset.
 
 The data-source register is [documentation/data_sources.csv](documentation/data_sources.csv). Every row is `not_retrieved` or `not_identified`, and no access date is filled in. The Environmental Protection Agency is mentioned in the specification as a possible later source, but no EPA dataset is listed until one is selected.
 

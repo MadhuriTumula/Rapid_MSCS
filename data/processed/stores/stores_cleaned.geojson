@@ -1,0 +1,162 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "EPSG:4326"
+    }
+  },
+  "properties": {
+    "data_class": "derived",
+    "study_area_id": "buckhead_official_neighborhoods",
+    "osm_tag": "shop=supermarket",
+    "source": "OpenStreetMap via Overpass",
+    "contents": "selected stores"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "store_id": "osm-node-5735187122",
+        "osm_type": "node",
+        "osm_id": "5735187122",
+        "name": "Publix",
+        "brand": "Publix",
+        "operator": null,
+        "address": "3330 Piedmont Road Northeast, 30305",
+        "latitude": 33.8455819,
+        "longitude": -84.3743372,
+        "verification_status": "confirmed",
+        "inclusion": "selected",
+        "duplicate_of": null,
+        "review_note": "Matched to Publix Buckhead Landing store page on 2026-11-30. Publix lists store 1867 at 3330 Piedmont Rd NE, Atlanta, GA 30305-1726. That address matches the OSM record.",
+        "data_class": "derived",
+        "geometry_type": "Point"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -84.3743372,
+          33.8455819
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "store_id": "osm-node-5899746387",
+        "osm_type": "node",
+        "osm_id": "5899746387",
+        "name": "Trader Joe's",
+        "brand": "Trader Joe's",
+        "operator": null,
+        "address": "3183 Peachtree Road, Atlanta 30305",
+        "latitude": 33.8408678,
+        "longitude": -84.3751232,
+        "verification_status": "confirmed",
+        "inclusion": "selected",
+        "duplicate_of": null,
+        "review_note": "Matched to Trader Joe's Buckhead store page on 2026-11-30. Trader Joe's lists store 735 at 3183 Peachtree Rd, Atlanta, GA 30305. That address matches the OSM record.",
+        "data_class": "derived",
+        "geometry_type": "Point"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -84.3751232,
+          33.8408678
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "store_id": "osm-node-9453819821",
+        "osm_type": "node",
+        "osm_id": "9453819821",
+        "name": "Publix",
+        "brand": "Publix",
+        "operator": null,
+        "address": "4279 Roswell Road Northeast, Atlanta 30342-3769",
+        "latitude": 33.871177,
+        "longitude": -84.3791037,
+        "verification_status": "confirmed",
+        "inclusion": "selected",
+        "duplicate_of": null,
+        "review_note": "Matched to Publix Chastain Square store page on 2026-11-30. Publix lists store 718 at 4279 Roswell Rd NE, Atlanta, GA 30342-3769. That address matches the OSM record.",
+        "data_class": "derived",
+        "geometry_type": "Point"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -84.3791037,
+          33.871177
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "store_id": "osm-way-775655481",
+        "osm_type": "way",
+        "osm_id": "775655481",
+        "name": "The Fresh Market",
+        "brand": "The Fresh Market",
+        "operator": null,
+        "address": "4405 Roswell Road Northeast, Atlanta 30342",
+        "latitude": 33.874384500000005,
+        "longitude": -84.37992940630264,
+        "verification_status": "potential",
+        "inclusion": "selected",
+        "duplicate_of": null,
+        "review_note": "Checked The Fresh Market store page cited by OpenStreetMap on 2026-11-30. The page did not return a readable street address, so this OSM record stays a potential store rather than a confirmed one.",
+        "data_class": "derived",
+        "geometry_type": "Polygon"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -84.3800865,
+              33.8747448
+            ],
+            [
+              -84.3800505,
+              33.8747401
+            ],
+            [
+              -84.3795681,
+              33.8746725
+            ],
+            [
+              -84.379597,
+              33.8745211
+            ],
+            [
+              -84.3796756,
+              33.8745315
+            ],
+            [
+              -84.3797394,
+              33.8741971
+            ],
+            [
+              -84.3801443,
+              33.8742431
+            ],
+            [
+              -84.3801812,
+              33.8742479
+            ],
+            [
+              -84.3800865,
+              33.8747448
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
