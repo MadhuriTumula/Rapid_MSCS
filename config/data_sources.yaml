@@ -1,0 +1,119 @@
+# Register of intended public sources. status is not_retrieved or
+# not_identified. No access date is recorded because nothing was downloaded.
+data_class: public_source
+datasets:
+  - id: openstreetmap
+    dataset_name: OpenStreetMap
+    source_organization: OpenStreetMap contributors
+    source_url: https://www.openstreetmap.org
+    date_accessed: null
+    geographic_coverage: >
+      Global map data. Later downloads must be limited to the study area
+      plus a buffer.
+    data_year: null
+    license_or_usage: >
+      Open Database License (ODbL) 1.0.
+      https://opendatacommons.org/licenses/odbl/1-0/
+    processing_performed: not_retrieved
+    known_limitations: >
+      Supermarket, road, and building coverage can be incomplete, duplicated,
+      or out of date. Speeds used later for travel time are estimates, not
+      traffic observations.
+    status: not_retrieved
+    data_class: public_source
+    intended_use: Store locations, driving network, and building footprints.
+  - id: acs_5_year
+    dataset_name: American Community Survey 5-year estimates
+    source_organization: U.S. Census Bureau
+    source_url: https://www.census.gov/programs-surveys/acs/data/data-via-api.html
+    date_accessed: null
+    geographic_coverage: United States block groups. The project will use block groups that intersect the study area.
+    data_year: null
+    license_or_usage: >
+      U.S. Census Bureau data are U.S. government works. The license was not
+      re-verified by a download in Phase 0.
+    processing_performed: not_retrieved
+    known_limitations: >
+      The 2024 ACS 5-year release has not been checked. Block-group margins
+      of error must be kept. These tables are not grocery orders.
+    status: not_retrieved
+    data_class: public_source
+    intended_use: >
+      Block-group population, households, income, tenure, vehicles, and
+      household size.
+  - id: tiger_line_block_groups
+    dataset_name: TIGER/Line block groups
+    source_organization: U.S. Census Bureau
+    source_url: https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html
+    date_accessed: null
+    geographic_coverage: United States block groups. The project will use block groups that intersect the study area.
+    data_year: null
+    license_or_usage: >
+      U.S. Census Bureau data are U.S. government works. The license was not
+      re-verified by a download in Phase 0.
+    processing_performed: not_retrieved
+    known_limitations: >
+      The TIGER/Line vintage must match the ACS tables. The file has not
+      been downloaded.
+    status: not_retrieved
+    data_class: public_source
+    intended_use: Block-group polygons for joining ACS tables.
+  - id: study_area_boundary
+    dataset_name: Official study-area boundary
+    source_organization: To be identified in Phase 1
+    source_url: null
+    date_accessed: null
+    geographic_coverage: >
+      Candidate area inside Fulton County, Georgia. Buckhead is a provisional
+      name, not a boundary.
+    data_year: null
+    license_or_usage: Unknown until the source dataset is identified.
+    processing_performed: not_identified
+    known_limitations: >
+      No official Buckhead polygon is assumed. Phase 1 must select a City of
+      Atlanta neighborhood boundary, another planning boundary, or a
+      documented study polygon.
+    status: not_identified
+    data_class: public_source
+    intended_use: Study-area polygon reused by every later phase.
+  - id: bls_oes_wages
+    dataset_name: Occupational Employment and Wage Statistics
+    source_organization: U.S. Bureau of Labor Statistics
+    source_url: https://www.bls.gov/oes/
+    date_accessed: null
+    geographic_coverage: >
+      United States. A Georgia or Atlanta metropolitan table will be selected
+      when the data are retrieved.
+    data_year: null
+    license_or_usage: >
+      U.S. Bureau of Labor Statistics data are U.S. government works. The
+      license was not re-verified by a download in Phase 0.
+    processing_performed: not_retrieved
+    known_limitations: >
+      Published wages are area and occupation benchmarks, not retailer
+      payrolls. The delivery-driver occupational profile at
+      https://www.bls.gov/OOH/transportation-and-material-moving/delivery-truck-drivers-and-driver-sales-workers.htm
+      is a related reference and has not been retrieved. No wage is entered
+      in costs.yaml.
+    status: not_retrieved
+    data_class: public_source
+    intended_use: Public wage benchmarks for picker and driver labor in Phase 8.
+  - id: eia_fuel_prices
+    dataset_name: Gasoline and diesel fuel prices
+    source_organization: U.S. Energy Information Administration
+    source_url: https://www.eia.gov/petroleum/gasdiesel/
+    date_accessed: null
+    geographic_coverage: >
+      United States. A regional price series will be selected when the data
+      are retrieved.
+    data_year: null
+    license_or_usage: >
+      U.S. Energy Information Administration data are U.S. government works.
+      The license was not re-verified by a download in Phase 0.
+    processing_performed: not_retrieved
+    known_limitations: >
+      A published fuel price is not a retailer's fuel contract. No price is
+      entered in Phase 0.
+    status: not_retrieved
+    data_class: public_source
+    intended_use: Public fuel-price benchmark for the delivery cost model.

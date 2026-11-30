@@ -1,0 +1,12 @@
+# Simulation controls reserved for Phase 7. Null run settings are not a
+# completed experiment.
+data_class: assumed_input
+random_seed: 20261130
+time_unit: minutes
+horizon_hours: null
+replications: null
+traffic_multiplier: null
+note: >
+  No simulation is run in Phase 0. The seed is reserved. A traffic multiplier
+  will represent a slower-travel scenario. It will not be described as a
+  traffic measurement.

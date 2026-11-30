@@ -1,0 +1,31 @@
+# Provisional study-area choice. This file is not a boundary.
+# data_class assumed_input: selecting Buckhead is a research decision.
+# Census FIPS codes below are public identifiers, not a polygon.
+data_class: assumed_input
+id: fulton_buckhead_provisional
+label: Provisional Buckhead study area, Fulton County, Georgia
+status: boundary_not_defined
+place_context: >
+  Buckhead, Atlanta is the provisional study area inside Fulton County,
+  Georgia. A geocoded place name is not an official neighborhood boundary.
+  Phase 1 must identify a defensible polygon from official geographic data
+  or document a study polygon if the official boundary does not fit.
+geography:
+  state_name: Georgia
+  state_fips: "13"
+  county_name: Fulton County
+  county_fips: "121"
+  county_geoid: "13121"
+  code_list_url: https://www.census.gov/library/reference/code-lists/ansi.html
+  code_note: >
+    State and county FIPS codes are public Census ANSI codes for the county
+    that contains the provisional study area. They were not downloaded as a
+    boundary file in Phase 0.
+storage_crs: EPSG:4326
+analysis_crs: EPSG:32616
+analysis_crs_status: pending_phase1_verification
+analysis_crs_note: >
+  Atlanta lies near the boundary of UTM zones 16N and 17N. EPSG:32616 is only
+  a candidate for local distance and area calculations. Phase 1 must confirm
+  the projected CRS from the final study polygon before any measurement.
+boundary_relative_path: null

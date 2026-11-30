@@ -1,0 +1,45 @@
+# Operating rules for the three delivery strategies. Driver counts and
+# shift hours stay null until Phase 5.
+data_class: assumed_input
+strategies:
+  - id: store_anchored
+    description: >
+      Drivers are assigned to one store, wait there while idle, deliver
+      orders from that store, and return to it.
+    driver_may_switch_stores: false
+    repositions_when_idle: false
+  - id: zone_based
+    description: >
+      Drivers are shared by eligible stores inside one operational zone.
+      Dispatch can use driver location, order readiness, store workload,
+      and delivery travel time.
+    driver_may_switch_stores: true
+    repositions_when_idle: false
+  - id: dynamic_repositioning
+    description: >
+      Idle drivers may move to a store or zone location when the move is
+      justified by expected demand, travel, and the cost of being unavailable.
+      A driver who is delivering is not available.
+    driver_may_switch_stores: true
+    repositions_when_idle: true
+driver_count: null
+shift_start_hour: null
+shift_end_hour: null
+driver_capacity_orders: null
+availability_rules:
+  - A driver cannot receive two simultaneous deliveries.
+  - A driver cannot be assigned while off shift.
+  - A driver must have a valid location.
+  - A driver must not be treated as available while delivering.
+  - Store and driver capacity constraints must be respected.
+driver_states:
+  - available
+  - assigned
+  - waiting_for_order_readiness
+  - delivering
+  - returning
+  - repositioning
+  - off_shift
+note: >
+  These flags define the three strategies. They are not evidence that any
+  strategy performs better. Counts and hours are unset.

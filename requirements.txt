@@ -1,0 +1,5 @@
+# Phase 0 dependencies only.
+# Later-phase libraries are optional groups in pyproject.toml.
+# They are not installed until the phase that uses them.
+pyyaml==6.0.3
+pytest==9.1.1

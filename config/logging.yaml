@@ -1,0 +1,5 @@
+# Added beside the six research configs so log settings are not hardcoded.
+version: 1
+level: INFO
+file_name: project.log
+console: true

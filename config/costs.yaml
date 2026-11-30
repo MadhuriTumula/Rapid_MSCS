@@ -1,0 +1,23 @@
+# Cost categories from the specification. Every amount is null.
+# null is not zero and is not a retailer cost.
+data_class: assumed_input
+currency: USD
+sourcing_status: not_sourced
+components:
+  picker_wages: null
+  packing_labor: null
+  order_staging: null
+  store_operating_overhead: null
+  driver_wages: null
+  paid_idle_time: null
+  fuel: null
+  vehicle_maintenance: null
+  insurance: null
+  vehicle_depreciation_or_leasing: null
+  dispatch_technology: null
+  administrative_overhead: null
+  customer_support: null
+note: >
+  No wage, fuel, overhead, or revenue figure is entered. Phase 8 must attach
+  a public source and access date to every sourced amount, and must label
+  every remaining assumption. A public delivery fee is not an internal cost.

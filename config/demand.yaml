@@ -1,0 +1,17 @@
+# Demand rates stay null until Phase 3. The seed is reserved so later
+# generation can be reproduced. Null is not a demand of zero.
+data_class: assumed_input
+random_seed: 20261130
+scenario_names:
+  - low
+  - medium
+  - high
+hourly_arrival_weights: null
+mean_orders_per_scenario: null
+basket_value_usd: null
+item_count: null
+pick_time_minutes: null
+note: >
+  No households or orders are generated in Phase 0. Scenario names are fixed.
+  Rates, basket values, item counts, and picking times will be explicit
+  assumptions in Phase 3, not observed retailer demand.
