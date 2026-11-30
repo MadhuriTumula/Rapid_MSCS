@@ -1,4 +1,5 @@
-"""Synthetic household and order generation for Phase 3.
+"""Synthetic household and order generation.
 
-This package is not implemented. Phase 0 does not generate households or orders.
+Phase 3 places households from census totals and residential buildings, then
+draws low, medium, and high order scenarios. The records are synthetic.
 """

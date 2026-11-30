@@ -1,0 +1,28 @@
+record_type,scenario,metric,value,note,data_class
+household_generation,all,synthetic_households,12213.0,Area-weighted ACS household counts placed inside the study area.,synthetic
+household_generation,all,allocated_households,12213.0,Rounded area-weighted total before any household that had no geometry was left unplaced.,estimated_value
+household_generation,all,unplaced_households,0.0,Allocated households with no usable polygon inside the study area.,synthetic
+household_generation,all,area_weighted_expected_households,12212.6744,Sum of census households times the land-area share inside the study polygon.,estimated_value
+household_generation,all,households_on_residential_buildings,11303.0,Points sampled inside a residential footprint.,synthetic
+household_generation,all,households_without_residential_building,910.0,Points sampled in the block-group intersection because no residential footprint was available.,synthetic
+household_generation,all,representative_point_samples,5.0,Polygons where random sampling missed the interior and the interior point was used.,synthetic
+household_generation,all,income_unavailable_households,8.0,Block-group median income was not a reported ACS value.,synthetic
+household_generation,all,runtime_seconds,1.27,"Wall time for generation, the repeatability check, and writing.",derived
+scenario,low,orders,236.0,Realized Poisson draws. Not observed orders.,synthetic
+scenario,low,expected_orders,244.26,Households times the configured mean orders per household.,assumed_input
+scenario,low,mean_basket_usd,27.1,Mean of the synthetic lognormal baskets.,synthetic
+scenario,low,mean_item_count,8.242,Mean of the synthetic item counts.,synthetic
+scenario,low,mean_pick_time_minutes,8.945,Mean of base minutes plus minutes per item.,synthetic
+scenario,low,peak_orders,65.0,Orders whose hour is in the configured peak hours.,synthetic
+scenario,medium,orders,613.0,Realized Poisson draws. Not observed orders.,synthetic
+scenario,medium,expected_orders,610.65,Households times the configured mean orders per household.,assumed_input
+scenario,medium,mean_basket_usd,44.59,Mean of the synthetic lognormal baskets.,synthetic
+scenario,medium,mean_item_count,14.096,Mean of the synthetic item counts.,synthetic
+scenario,medium,mean_pick_time_minutes,12.458,Mean of base minutes plus minutes per item.,synthetic
+scenario,medium,peak_orders,176.0,Orders whose hour is in the configured peak hours.,synthetic
+scenario,high,orders,1231.0,Realized Poisson draws. Not observed orders.,synthetic
+scenario,high,expected_orders,1221.3,Households times the configured mean orders per household.,assumed_input
+scenario,high,mean_basket_usd,70.06,Mean of the synthetic lognormal baskets.,synthetic
+scenario,high,mean_item_count,21.971,Mean of the synthetic item counts.,synthetic
+scenario,high,mean_pick_time_minutes,17.182,Mean of base minutes plus minutes per item.,synthetic
+scenario,high,peak_orders,330.0,Orders whose hour is in the configured peak hours.,synthetic

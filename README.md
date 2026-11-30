@@ -8,9 +8,9 @@ The authoritative requirements are in [PROJECT_SPECIFICATION.md](PROJECT_SPECIFI
 
 ## Current status
 
-Implemented phase: **2**.
+Implemented phase: **5**.
 
-Phase 1 defines the study polygon and classifies supermarkets. Phase 2 adds the driving network, 2024 block groups, and residential buildings. Phases 3 through 13 are not started.
+Phase 1 defines the study polygon and classifies supermarkets. Phase 2 adds the driving network, 2024 block groups, and residential buildings. Phase 3 places synthetic households and draws low, medium, and high orders. Phase 4 assigns households on estimated driving time and writes coverage. Phase 5 builds delivery zones and the three driver strategies. Phases 6 through 13 are not started. Dispatch, discrete-event simulation, and the cost model remain later work.
 
 ## Environment
 
@@ -59,6 +59,14 @@ Run Phase 2 from the repository root:
 
 Phase 2 reads the saved study polygon. It writes the driving graph, block groups, residential buildings, and the two maps under `data/processed/` and `results/maps/`.
 
+Run Phases 3, 4, and 5 in that order. Phase 3 rewrites the order file with blank store assignment, so Phase 4 has to run again after it. Phase 5 reads the Phase 4 assignment.
+
+```bash
+.venv/bin/python -m demand.phase3
+.venv/bin/python -m gis.phase4
+.venv/bin/python -m simulation.phase5
+```
+
 Logs are written to `logs/project.log` after `configure_logging()` is called. Phase 0 does not run a pipeline, so importing the configuration does not create a log entry.
 
 ## Layout
@@ -71,8 +79,8 @@ Raw downloads under `data/raw/` are not committed. Each raw subdirectory keeps a
 
 ## Research integrity
 
-The study polygon is the union of four official City of Atlanta neighborhoods whose names include Buckhead. It is not a geocoded place outline. `EPSG:32616` was checked against that polygon's centroid. Census FIPS codes `13`, `121`, and `13121` identify Georgia and Fulton County. The neighborhood service returned no FULLFIPS value. Wages, fuel prices, and demand rates are still unset.
+The study polygon is the union of four official City of Atlanta neighborhoods whose names include Buckhead. It is not a geocoded place outline. `EPSG:4326` stores coordinates and `EPSG:32616` is the analysis CRS, checked against that polygon's centroid. Census FIPS codes `13`, `121`, and `13121` identify Georgia and Fulton County. The neighborhood service returned no FULLFIPS value. Demand rates, driver counts, and shift hours are documented assumptions in `config/demand.yaml`, `config/service.yaml`, and `config/operations.yaml`. Wages, fuel prices, the traffic multiplier, and other cost amounts remain unset.
 
-The data-source register is [documentation/data_sources.csv](documentation/data_sources.csv). Every row is `not_retrieved` or `not_identified`, and no access date is filled in. The Environmental Protection Agency is mentioned in the specification as a possible later source, but no EPA dataset is listed until one is selected.
+The data-source register is [documentation/data_sources.csv](documentation/data_sources.csv). Neighborhoods, supermarket tags, the driving graph, building footprints, TIGER/Line block groups, and the 2024 ACS tables are retrieved. The generic OpenStreetMap row, BLS wages, and EIA fuel prices remain `not_retrieved`. The Environmental Protection Agency is mentioned in the specification as a possible later source, but no EPA dataset is listed until one is selected. Households and orders are synthetic and are not added to that public-source register.
 
 Evidence labels used by the project are `public_source`, `derived`, `synthetic`, `assumed_input`, `estimated_value`, and `simulated_result`.

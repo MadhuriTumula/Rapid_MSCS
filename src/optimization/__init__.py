@@ -1,4 +1,5 @@
-"""Store assignment, dispatch, and routing for Phases 4 through 6.
+"""Store assignment, and later dispatch and routing.
 
-This package is not implemented. Phase 0 does not solve an optimization model.
+Phase 4 uses a greedy capacitated assignment. It does not claim an optimal
+solution. Dispatch and route optimization remain Phase 6.
 """

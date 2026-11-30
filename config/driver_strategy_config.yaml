@@ -1,0 +1,39 @@
+data_class: assumed_input
+driver_states:
+- available
+- assigned
+- waiting_for_order_readiness
+- delivering
+- returning
+- repositioning
+- off_shift
+availability_rules:
+- A driver cannot receive two simultaneous deliveries.
+- A driver cannot be assigned while off shift.
+- A driver must have a valid location.
+- A driver must not be treated as available while delivering.
+- Store and driver capacity constraints must be respected.
+strategies:
+- id: store_anchored
+  driver_may_switch_stores: false
+  repositions_when_idle: false
+  returns_to_home_after_delivery: true
+  note: The driver starts at one store, accepts orders only from that store, and returns
+    there after delivery. Idle repositioning is not allowed.
+- id: zone_based
+  driver_may_switch_stores: true
+  repositions_when_idle: false
+  returns_to_home_after_delivery: false
+  note: The driver starts at the zone anchor and may accept an order from any store
+    eligible for that zone. After delivery the driver is available at the customer
+    and is not sent back to a home store.
+- id: dynamic_repositioning
+  driver_may_switch_stores: true
+  repositions_when_idle: true
+  returns_to_home_after_delivery: false
+  note: The driver may accept an order from any selected store and, while idle, may
+    move to another store or zone anchor. The driver is not available during the repositioning
+    trip. Whether the move is worth its travel cost is a later decision.
+dispatch_status: not_run
+note: Phase 5 records driver states, zones, and strategy constraints. It does not
+  dispatch orders and it does not compare strategy performance.

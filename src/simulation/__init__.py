@@ -1,4 +1,5 @@
-"""Discrete-event fulfillment simulation for Phase 7.
+"""Driver state model and, later, discrete-event simulation.
 
-This package is not implemented. Phase 0 does not simulate operations.
+Phase 5 represents drivers, shifts, and the three delivery strategies.
+The discrete-event experiment itself remains Phase 7.
 """

@@ -1,17 +1,98 @@
-# Demand rates stay null until Phase 3. The seed is reserved so later
-# generation can be reproduced. Null is not a demand of zero.
+# Synthetic household and order assumptions for Phase 3.
+# These rates are modeling choices. They are not observed retailer demand.
+# A null value is rejected. Null is not a demand of zero.
 data_class: assumed_input
 random_seed: 20261130
 scenario_names:
   - low
   - medium
   - high
-hourly_arrival_weights: null
-mean_orders_per_scenario: null
-basket_value_usd: null
-item_count: null
-pick_time_minutes: null
+hourly_arrival_weights:
+  - 0.2
+  - 0.1
+  - 0.1
+  - 0.1
+  - 0.1
+  - 0.2
+  - 0.5
+  - 1.2
+  - 2.0
+  - 2.4
+  - 2.2
+  - 3.0
+  - 3.6
+  - 3.2
+  - 2.6
+  - 2.8
+  - 3.4
+  - 4.2
+  - 4.6
+  - 3.8
+  - 2.4
+  - 1.4
+  - 0.8
+  - 0.5
+mean_orders_per_scenario:
+  low: 0.02
+  medium: 0.05
+  high: 0.10
+basket_value_usd:
+  low: 28
+  medium: 45
+  high: 70
+item_count:
+  low: 8
+  medium: 14
+  high: 22
+pick_time_minutes:
+  low: 8.8
+  medium: 12.4
+  high: 17.2
+households:
+  count_column: B11001_E001
+  population_column: B01003_E001
+  size_table: B11016
+  vehicle_table: B25044
+  income_column: B19013_E001
+  demand_weight_rule: uniform_one
+  income_band_breaks_usd: [50000, 100000, 150000, 200000]
+  placement_attempts: 40
+  minimum_building_area_m2: 1
+orders:
+  operating_day: "2026-11-30"
+  arrival_process: poisson_per_household
+  timestamp_basis: local_operating_day
+  basket_distribution: lognormal
+  basket_cv: 0.25
+  item_distribution: poisson_minimum_one
+  pick_base_minutes: 4
+  pick_minutes_per_item: 0.6
+  peak_hours: [17, 18, 19]
+  priority_peak: peak
+  priority_standard: standard
+seed_offsets:
+  household_points: 0
+  orders_low: 1
+  orders_medium: 2
+  orders_high: 3
+  zones: 100
+outputs:
+  households_csv: data/synthetic/synthetic_households.csv
+  households_geojson: data/synthetic/synthetic_households.geojson
+  orders_csv: data/synthetic/synthetic_orders.csv
+  demand_summary: results/tables/demand_summary.csv
+  demand_map: results/maps/demand_distribution_map.html
+  hourly_chart: results/charts/hourly_demand_chart.html
 note: >
-  No households or orders are generated in Phase 0. Scenario names are fixed.
-  Rates, basket values, item counts, and picking times will be explicit
-  assumptions in Phase 3, not observed retailer demand.
+  Mean orders are per synthetic household on the operating day, not a
+  retailer's observed ticket count. Household counts start from the 2024 ACS
+  block-group household estimate and are scaled by the share of each block
+  group's land area inside the study polygon. That share is an area
+  assumption, not a census count for the neighborhood. Points are placed
+  inside residential building footprints when those footprints exist. Income
+  bands label the block-group median. They are not household incomes and they
+  do not change demand_weight. Basket values and pick times are scenario
+  assumptions. Pick time at the mean item count is pick_base_minutes plus
+  pick_minutes_per_item times item_count. The operating day is a representative
+  weekday clock, not a forecast for that date. Seed offsets keep household
+  points, each order scenario, and Phase 5 zones on separate random streams.

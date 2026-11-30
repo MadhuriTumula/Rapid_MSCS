@@ -1,0 +1,9 @@
+zone_id,store_id,store_name,verification_status,relationship,travel_time_minutes,eligible,zone_anchor_id,data_class
+zone-01,osm-node-5735187122,Publix,confirmed,primary,2.3457,true,osm-node-5899746387,derived
+zone-01,osm-node-5899746387,Trader Joe's,confirmed,primary,1.9028,true,osm-node-5899746387,derived
+zone-01,osm-node-9453819821,Publix,confirmed,travel_time,4.7003,true,osm-node-5899746387,derived
+zone-01,osm-way-775655481,The Fresh Market,potential,travel_time,5.174,true,osm-node-5899746387,derived
+zone-02,osm-node-5735187122,Publix,confirmed,travel_time,3.682,true,osm-node-9453819821,derived
+zone-02,osm-node-5899746387,Trader Joe's,confirmed,travel_time,4.2882,true,osm-node-9453819821,derived
+zone-02,osm-node-9453819821,Publix,confirmed,primary,1.972,true,osm-node-9453819821,derived
+zone-02,osm-way-775655481,The Fresh Market,potential,primary,2.4341,true,osm-node-9453819821,derived

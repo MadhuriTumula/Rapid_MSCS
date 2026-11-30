@@ -1,0 +1,26 @@
+# Network service areas and household-to-store assignment for Phase 4.
+# Travel times remain speed estimates. A null value is rejected.
+data_class: assumed_input
+travel_time_thresholds_minutes: [10, 15, 20, 30]
+assignment_threshold_minutes: 20
+max_household_share: 0.40
+underserved_household_share: 0.5
+isochrone_edge_buffer_meters: 35
+note: >
+  A household is eligible for a store when the estimated driving time is
+  within the assignment threshold and the store still has household capacity.
+  Each store may be assigned at most floor(max_household_share times the
+  synthetic household count). The isochrone polygon is a buffer around road
+  edges that can be traversed within the threshold. It is not a circle around
+  the store. Household coverage uses the travel-time matrix. Population
+  coverage is an area-weighted estimate from block-group totals. A block
+  group is listed as underserved when at least underserved_household_share of
+  its synthetic households are unassigned.
+outputs:
+  travel_times: data/processed/matrices/store_household_travel_times.csv
+  assignment: data/processed/households/household_store_assignment.csv
+  service_areas: data/processed/boundaries/store_service_areas.geojson
+  coverage_summary: results/tables/coverage_summary.csv
+  unserved: data/processed/households/unserved_households.csv
+  service_map: results/maps/service_area_map.html
+  coverage_chart: results/charts/coverage_comparison.html

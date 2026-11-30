@@ -14,9 +14,13 @@ Phase 0 records decisions that are explicit and leaves later scientific choices 
 - Simulation time will be measured in minutes.
 - Currency for later cost calculations is USD.
 - Driving edges without a usable OSM maxspeed use the fallback speeds in `config/geography.yaml`. Those speeds are assumptions. The network buffer is 1,000 meters and the maximum store-to-node snap distance is 250 meters.
+- Synthetic demand uses seed `20261130`. Mean orders per household per operating day are 0.02, 0.05, and 0.10 for low, medium, and high. Those rates were chosen before the run. They are not observed tickets. Basket means are 28, 45, and 70 USD. Item means are 8, 14, and 22. Pick time is 4 minutes plus 0.6 minutes per item. The operating day is the local weekday 2026-11-30, a representative day, not a forecast.
+- Each household has demand weight 1. Income and vehicles are context attributes. They do not change the order rate.
+- Household counts use ACS `B11001_E001` times the share of the block-group area inside the study polygon, then largest-remainder rounding. That product is an estimate, not a Census count of the neighborhood.
+- Assignment allows each store at most 40 percent of synthetic households. The assignment threshold is 20 minutes. Coverage is also reported at 10, 15, and 30 minutes. The service-area drawing is a 35 meter buffer around reachable road edges.
+- Two delivery zones are a seeded k-means partition of household points, with block groups taking the majority label. A store is eligible for a zone when it lies on the zone polygon or the estimated drive to the zone's representative point is within 10 minutes.
+- Each strategy has its own fleet of 8 synthetic drivers, two per selected store in the store-anchored fleet. A driver holds one order. The shift runs from hour 8 inclusive through hour 21 exclusive. The three fleets are alternatives. They are not 24 people working at once.
 
 ## Left unset
 
-The study polygon and the classified store set are saved. Arrival rates, basket values, picking times, driver counts, shift hours, the traffic multiplier, wages, fuel price, and other operating costs remain unset. Null in the YAML files means the value is absent. It does not mean zero.
-
-Household behavior, service targets, zone geometry, and revenue assumptions are not implied by this phase.
+The traffic multiplier, wages, fuel price, and other operating costs remain unset. Null in `config/simulation.yaml` and `config/costs.yaml` means the value is absent. It does not mean zero. Revenue assumptions are not set. Strategy ranking and the day-long simulation are later phases.

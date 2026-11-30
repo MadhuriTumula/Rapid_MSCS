@@ -22,6 +22,7 @@ OPERATIONS_FILE = "operations.yaml"
 SIMULATION_FILE = "simulation.yaml"
 COSTS_FILE = "costs.yaml"
 LOGGING_FILE = "logging.yaml"
+SERVICE_FILE = "service.yaml"
 
 SCENARIO_NAMES = ("low", "medium", "high")
 STRATEGY_IDS = ("store_anchored", "zone_based", "dynamic_repositioning")
@@ -220,16 +221,87 @@ class DataSourcesConfig:
 
 
 @dataclass(frozen=True)
+class HouseholdDemandSettings:
+    count_column: str
+    population_column: str
+    size_table: str
+    vehicle_table: str
+    income_column: str
+    demand_weight_rule: str
+    income_band_breaks_usd: tuple[float, ...]
+    placement_attempts: int
+    minimum_building_area_m2: float
+
+
+@dataclass(frozen=True)
+class OrderDemandSettings:
+    operating_day: str
+    arrival_process: str
+    timestamp_basis: str
+    basket_distribution: str
+    basket_cv: float
+    item_distribution: str
+    pick_base_minutes: float
+    pick_minutes_per_item: float
+    peak_hours: tuple[int, ...]
+    priority_peak: str
+    priority_standard: str
+
+
+@dataclass(frozen=True)
+class SeedOffsets:
+    household_points: int
+    orders_low: int
+    orders_medium: int
+    orders_high: int
+    zones: int
+
+
+@dataclass(frozen=True)
 class DemandConfig:
     data_class: DataClass
     random_seed: int
     scenario_names: tuple[str, ...]
-    hourly_arrival_weights: tuple[float, ...] | None
-    mean_orders_per_scenario: tuple[tuple[str, float], ...] | None
-    basket_value_usd: tuple[tuple[str, float], ...] | None
-    item_count: tuple[tuple[str, float], ...] | None
-    pick_time_minutes: tuple[tuple[str, float], ...] | None
+    hourly_arrival_weights: tuple[float, ...]
+    mean_orders_per_scenario: tuple[tuple[str, float], ...]
+    basket_value_usd: tuple[tuple[str, float], ...]
+    item_count: tuple[tuple[str, float], ...]
+    pick_time_minutes: tuple[tuple[str, float], ...]
+    households: HouseholdDemandSettings
+    orders: OrderDemandSettings
+    seed_offsets: SeedOffsets
+    output_paths: dict[str, str]
     note: str
+
+    def resolved_outputs(self, project_root: Path) -> dict[str, Path]:
+        return {
+            name: resolve_inside(project_root, relative, where=f"demand.outputs.{name}")
+            for name, relative in self.output_paths.items()
+        }
+
+    def scenario_value(self, field: str, scenario: str) -> float:
+        mapping = {
+            "mean_orders_per_scenario": self.mean_orders_per_scenario,
+            "basket_value_usd": self.basket_value_usd,
+            "item_count": self.item_count,
+            "pick_time_minutes": self.pick_time_minutes,
+        }
+        if field not in mapping:
+            raise ConfigurationError(f"Unknown demand field {field}")
+        for name, value in mapping[field]:
+            if name == scenario:
+                return value
+        raise ConfigurationError(f"Unknown demand scenario {scenario}")
+
+    def order_seed_offset(self, scenario: str) -> int:
+        offsets = {
+            "low": self.seed_offsets.orders_low,
+            "medium": self.seed_offsets.orders_medium,
+            "high": self.seed_offsets.orders_high,
+        }
+        if scenario not in offsets:
+            raise ConfigurationError(f"Unknown demand scenario {scenario}")
+        return offsets[scenario]
 
 
 @dataclass(frozen=True)
@@ -241,16 +313,32 @@ class StrategyConfig:
 
 
 @dataclass(frozen=True)
+class ZoneSettings:
+    zone_count: int
+    method: str
+    zone_store_max_minutes: float
+    kmeans_iterations: int
+
+
+@dataclass(frozen=True)
 class OperationsConfig:
     data_class: DataClass
     strategies: tuple[StrategyConfig, ...]
-    driver_count: int | None
-    shift_start_hour: int | None
-    shift_end_hour: int | None
-    driver_capacity_orders: int | None
+    driver_count: int
+    shift_start_hour: int
+    shift_end_hour: int
+    driver_capacity_orders: int
     availability_rules: tuple[str, ...]
     driver_states: tuple[str, ...]
+    zones: ZoneSettings
+    output_paths: dict[str, str]
     note: str
+
+    def resolved_outputs(self, project_root: Path) -> dict[str, Path]:
+        return {
+            name: resolve_inside(project_root, relative, where=f"operations.outputs.{name}")
+            for name, relative in self.output_paths.items()
+        }
 
 
 @dataclass(frozen=True)
@@ -298,6 +386,7 @@ class ProjectConfig:
     costs: CostsConfig
     logging: LoggingConfig
     geography: "GeographyConfig"
+    service: "ServiceConfig"
 
 
 def load_yaml(path: Path) -> Any:
@@ -336,12 +425,13 @@ def load_project(project_root: Path | None = None) -> ProjectConfig:
         project_root=root,
         study_area=study_area,
         data_sources=sources,
-        demand=_parse_demand(load_yaml(config_dir / DEMAND_FILE)),
-        operations=_parse_operations(load_yaml(config_dir / OPERATIONS_FILE)),
+        demand=_parse_demand(load_yaml(config_dir / DEMAND_FILE), root),
+        operations=_parse_operations(load_yaml(config_dir / OPERATIONS_FILE), root),
         simulation=_parse_simulation(load_yaml(config_dir / SIMULATION_FILE)),
         costs=_parse_costs(load_yaml(config_dir / COSTS_FILE)),
         logging=load_logging_config(root),
         geography=_load_geography(load_yaml(config_dir / "geography.yaml"), root),
+        service=_load_service(load_yaml(config_dir / SERVICE_FILE), root),
     )
 
 
@@ -350,6 +440,13 @@ def _load_geography(raw: object, project_root: Path) -> object:
     from utils.geography_config import parse_geography
 
     return parse_geography(raw, project_root)
+
+
+def _load_service(raw: object, project_root: Path) -> object:
+    """Load Phase 4 settings. Imported lazily so the parser can reuse this module."""
+    from utils.service_config import parse_service
+
+    return parse_service(raw, project_root)
 
 
 def _existing_root(project_root: Path) -> Path:
@@ -693,7 +790,7 @@ def _parse_dataset(raw: object, index: int) -> DatasetRecord:
     )
 
 
-def _parse_demand(raw: object) -> DemandConfig:
+def _parse_demand(raw: object, project_root: Path) -> DemandConfig:
     data = _mapping(raw, "demand.yaml")
     _exact_keys(
         data,
@@ -706,6 +803,10 @@ def _parse_demand(raw: object) -> DemandConfig:
             "basket_value_usd",
             "item_count",
             "pick_time_minutes",
+            "households",
+            "orders",
+            "seed_offsets",
+            "outputs",
             "note",
         },
         "demand.yaml",
@@ -713,30 +814,70 @@ def _parse_demand(raw: object) -> DemandConfig:
     names = _string_tuple(data["scenario_names"], "scenario_names")
     if names != SCENARIO_NAMES:
         raise ConfigurationError("scenario_names must be low, medium, high, in that order")
+    weights = _require_set(
+        _optional_hourly_weights(data["hourly_arrival_weights"], "hourly_arrival_weights"),
+        "hourly_arrival_weights",
+    )
+    means = _require_set(
+        _optional_scenario_map(data["mean_orders_per_scenario"], "mean_orders_per_scenario"),
+        "mean_orders_per_scenario",
+    )
+    baskets = _require_set(
+        _optional_scenario_map(data["basket_value_usd"], "basket_value_usd"),
+        "basket_value_usd",
+    )
+    items = _require_set(
+        _optional_scenario_map(data["item_count"], "item_count"),
+        "item_count",
+    )
+    pick_times = _require_set(
+        _optional_scenario_map(data["pick_time_minutes"], "pick_time_minutes"),
+        "pick_time_minutes",
+    )
+    for name, value in items:
+        if not float(value).is_integer():
+            raise ConfigurationError(f"item_count.{name} must be a whole number")
+    orders = _parse_order_settings(data["orders"])
+    for name, value in items:
+        expected = orders.pick_base_minutes + orders.pick_minutes_per_item * value
+        actual = dict(pick_times)[name]
+        if abs(expected - actual) > 1e-6:
+            raise ConfigurationError(
+                f"pick_time_minutes.{name} must equal pick_base_minutes + "
+                "pick_minutes_per_item * item_count"
+            )
     return DemandConfig(
         data_class=_data_class(
             data["data_class"], "demand.yaml", expected=DataClass.ASSUMED_INPUT
         ),
         random_seed=_nonnegative_int(data["random_seed"], "demand.random_seed"),
         scenario_names=names,
-        hourly_arrival_weights=_optional_hourly_weights(
-            data["hourly_arrival_weights"], "hourly_arrival_weights"
-        ),
-        mean_orders_per_scenario=_optional_scenario_map(
-            data["mean_orders_per_scenario"], "mean_orders_per_scenario"
-        ),
-        basket_value_usd=_optional_scenario_map(
-            data["basket_value_usd"], "basket_value_usd"
-        ),
-        item_count=_optional_scenario_map(data["item_count"], "item_count"),
-        pick_time_minutes=_optional_scenario_map(
-            data["pick_time_minutes"], "pick_time_minutes"
+        hourly_arrival_weights=weights,
+        mean_orders_per_scenario=means,
+        basket_value_usd=baskets,
+        item_count=items,
+        pick_time_minutes=pick_times,
+        households=_parse_household_settings(data["households"]),
+        orders=orders,
+        seed_offsets=_parse_seed_offsets(data["seed_offsets"]),
+        output_paths=_named_outputs(
+            data["outputs"],
+            {
+                "households_csv": "synthetic_households.csv",
+                "households_geojson": "synthetic_households.geojson",
+                "orders_csv": "synthetic_orders.csv",
+                "demand_summary": "demand_summary.csv",
+                "demand_map": "demand_distribution_map.html",
+                "hourly_chart": "hourly_demand_chart.html",
+            },
+            project_root,
+            "demand.outputs",
         ),
         note=_string(data["note"], "demand.note"),
     )
 
 
-def _parse_operations(raw: object) -> OperationsConfig:
+def _parse_operations(raw: object, project_root: Path) -> OperationsConfig:
     data = _mapping(raw, "operations.yaml")
     _exact_keys(
         data,
@@ -749,6 +890,8 @@ def _parse_operations(raw: object) -> OperationsConfig:
             "driver_capacity_orders",
             "availability_rules",
             "driver_states",
+            "zones",
+            "outputs",
             "note",
         },
         "operations.yaml",
@@ -770,27 +913,250 @@ def _parse_operations(raw: object) -> OperationsConfig:
     states = _string_tuple(data["driver_states"], "driver_states")
     if states != DRIVER_STATES:
         raise ConfigurationError("driver_states do not match the required state set")
-    start = _optional_hour(data["shift_start_hour"], "shift_start_hour")
-    end = _optional_hour(data["shift_end_hour"], "shift_end_hour")
-    if (start is None) != (end is None):
-        raise ConfigurationError("shift_start_hour and shift_end_hour must both be set or both be null")
-    if start is not None and end is not None and start >= end:
+    start = _require_set(_optional_hour(data["shift_start_hour"], "shift_start_hour"), "shift_start_hour")
+    end = _require_set(_optional_hour(data["shift_end_hour"], "shift_end_hour"), "shift_end_hour")
+    if start >= end:
         raise ConfigurationError("shift_start_hour must be earlier than shift_end_hour")
+    capacity = _require_set(
+        _optional_positive_int(data["driver_capacity_orders"], "driver_capacity_orders"),
+        "driver_capacity_orders",
+    )
+    if capacity != 1:
+        raise ConfigurationError(
+            "driver_capacity_orders must be 1. A driver cannot receive two simultaneous deliveries."
+        )
     return OperationsConfig(
         data_class=_data_class(
             data["data_class"], "operations.yaml", expected=DataClass.ASSUMED_INPUT
         ),
         strategies=strategies,
-        driver_count=_optional_positive_int(data["driver_count"], "driver_count"),
+        driver_count=_require_set(
+            _optional_positive_int(data["driver_count"], "driver_count"),
+            "driver_count",
+        ),
         shift_start_hour=start,
         shift_end_hour=end,
-        driver_capacity_orders=_optional_positive_int(
-            data["driver_capacity_orders"], "driver_capacity_orders"
-        ),
+        driver_capacity_orders=capacity,
         availability_rules=rules,
         driver_states=states,
+        zones=_parse_zones(data["zones"]),
+        output_paths=_named_outputs(
+            data["outputs"],
+            {
+                "delivery_zones": "delivery_zones.geojson",
+                "zone_store_assignment": "zone_store_assignment.csv",
+                "driver_config": "driver_config.yaml",
+                "driver_strategy_config": "driver_strategy_config.yaml",
+                "driver_checks": "driver_model_checks.csv",
+            },
+            project_root,
+            "operations.outputs",
+        ),
         note=_string(data["note"], "operations.note"),
     )
+
+
+def _parse_household_settings(raw: object) -> HouseholdDemandSettings:
+    data = _mapping(raw, "households")
+    _exact_keys(
+        data,
+        {
+            "count_column",
+            "population_column",
+            "size_table",
+            "vehicle_table",
+            "income_column",
+            "demand_weight_rule",
+            "income_band_breaks_usd",
+            "placement_attempts",
+            "minimum_building_area_m2",
+        },
+        "households",
+    )
+    if _string(data["count_column"], "households.count_column") != "B11001_E001":
+        raise ConfigurationError("households.count_column must be B11001_E001")
+    if _string(data["population_column"], "households.population_column") != "B01003_E001":
+        raise ConfigurationError("households.population_column must be B01003_E001")
+    if _string(data["size_table"], "households.size_table") != "B11016":
+        raise ConfigurationError("households.size_table must be B11016")
+    if _string(data["vehicle_table"], "households.vehicle_table") != "B25044":
+        raise ConfigurationError("households.vehicle_table must be B25044")
+    if _string(data["income_column"], "households.income_column") != "B19013_E001":
+        raise ConfigurationError("households.income_column must be B19013_E001")
+    if _string(data["demand_weight_rule"], "households.demand_weight_rule") != "uniform_one":
+        raise ConfigurationError(
+            "households.demand_weight_rule must be uniform_one. "
+            "Income and vehicles are not used as a purchase model."
+        )
+    attempts = _require_set(
+        _optional_positive_int(data["placement_attempts"], "households.placement_attempts"),
+        "households.placement_attempts",
+    )
+    if attempts > 100:
+        raise ConfigurationError("households.placement_attempts must be 100 or less")
+    minimum_area = _positive_number(
+        data["minimum_building_area_m2"], "households.minimum_building_area_m2"
+    )
+    if minimum_area > 50:
+        raise ConfigurationError("households.minimum_building_area_m2 must be 50 or less")
+    return HouseholdDemandSettings(
+        count_column="B11001_E001",
+        population_column="B01003_E001",
+        size_table="B11016",
+        vehicle_table="B25044",
+        income_column="B19013_E001",
+        demand_weight_rule="uniform_one",
+        income_band_breaks_usd=_income_breaks(data["income_band_breaks_usd"]),
+        placement_attempts=attempts,
+        minimum_building_area_m2=minimum_area,
+    )
+
+
+def _parse_order_settings(raw: object) -> OrderDemandSettings:
+    data = _mapping(raw, "orders")
+    _exact_keys(
+        data,
+        {
+            "operating_day",
+            "arrival_process",
+            "timestamp_basis",
+            "basket_distribution",
+            "basket_cv",
+            "item_distribution",
+            "pick_base_minutes",
+            "pick_minutes_per_item",
+            "peak_hours",
+            "priority_peak",
+            "priority_standard",
+        },
+        "orders",
+    )
+    arrival = _string(data["arrival_process"], "orders.arrival_process")
+    if arrival != "poisson_per_household":
+        raise ConfigurationError("orders.arrival_process must be poisson_per_household")
+    if _string(data["timestamp_basis"], "orders.timestamp_basis") != "local_operating_day":
+        raise ConfigurationError("orders.timestamp_basis must be local_operating_day")
+    if _string(data["basket_distribution"], "orders.basket_distribution") != "lognormal":
+        raise ConfigurationError("orders.basket_distribution must be lognormal")
+    if _string(data["item_distribution"], "orders.item_distribution") != "poisson_minimum_one":
+        raise ConfigurationError("orders.item_distribution must be poisson_minimum_one")
+    coefficient = _positive_number(data["basket_cv"], "orders.basket_cv")
+    if coefficient > 1:
+        raise ConfigurationError("orders.basket_cv must be 1 or less")
+    return OrderDemandSettings(
+        operating_day=_iso_date(data["operating_day"], "orders.operating_day"),
+        arrival_process=arrival,
+        timestamp_basis="local_operating_day",
+        basket_distribution="lognormal",
+        basket_cv=coefficient,
+        item_distribution="poisson_minimum_one",
+        pick_base_minutes=_positive_number(data["pick_base_minutes"], "orders.pick_base_minutes"),
+        pick_minutes_per_item=_positive_number(
+            data["pick_minutes_per_item"], "orders.pick_minutes_per_item"
+        ),
+        peak_hours=_peak_hours(data["peak_hours"]),
+        priority_peak=_string(data["priority_peak"], "orders.priority_peak"),
+        priority_standard=_string(data["priority_standard"], "orders.priority_standard"),
+    )
+
+
+def _parse_seed_offsets(raw: object) -> SeedOffsets:
+    data = _mapping(raw, "seed_offsets")
+    _exact_keys(
+        data,
+        {"household_points", "orders_low", "orders_medium", "orders_high", "zones"},
+        "seed_offsets",
+    )
+    values = {
+        key: _nonnegative_int(data[key], f"seed_offsets.{key}")
+        for key in ("household_points", "orders_low", "orders_medium", "orders_high", "zones")
+    }
+    if len(set(values.values())) != len(values):
+        raise ConfigurationError("seed_offsets must be unique so each random stream stays separate")
+    return SeedOffsets(**values)
+
+
+def _parse_zones(raw: object) -> ZoneSettings:
+    data = _mapping(raw, "zones")
+    _exact_keys(
+        data,
+        {"zone_count", "method", "zone_store_max_minutes", "kmeans_iterations"},
+        "zones",
+    )
+    if _string(data["method"], "zones.method") != "household_kmeans":
+        raise ConfigurationError("zones.method must be household_kmeans")
+    zone_count = _require_set(
+        _optional_positive_int(data["zone_count"], "zones.zone_count"),
+        "zones.zone_count",
+    )
+    if zone_count > 10:
+        raise ConfigurationError("zones.zone_count must be 10 or less")
+    iterations = _require_set(
+        _optional_positive_int(data["kmeans_iterations"], "zones.kmeans_iterations"),
+        "zones.kmeans_iterations",
+    )
+    if iterations > 200:
+        raise ConfigurationError("zones.kmeans_iterations must be 200 or less")
+    minutes = _positive_number(data["zone_store_max_minutes"], "zones.zone_store_max_minutes")
+    if minutes > 60:
+        raise ConfigurationError("zones.zone_store_max_minutes must be 60 or less")
+    return ZoneSettings(
+        zone_count=zone_count,
+        method="household_kmeans",
+        zone_store_max_minutes=minutes,
+        kmeans_iterations=iterations,
+    )
+
+
+def _named_outputs(
+    raw: object,
+    expected: dict[str, str],
+    project_root: Path,
+    where: str,
+) -> dict[str, str]:
+    data = _mapping(raw, where)
+    _exact_keys(data, set(expected), where)
+    paths: dict[str, str] = {}
+    for key, filename in expected.items():
+        relative = _string(data[key], f"{where}.{key}")
+        if Path(relative).name != filename:
+            raise ConfigurationError(f"{where}.{key} must be named {filename}")
+        resolve_inside(project_root, relative, where=f"{where}.{key}")
+        paths[key] = relative
+    return paths
+
+
+def _require_set(value, where: str):
+    if value is None:
+        raise ConfigurationError(f"{where} must be set. Null is not zero.")
+    return value
+
+
+def _income_breaks(value: object) -> tuple[float, ...]:
+    if not isinstance(value, list) or not value:
+        raise ConfigurationError("households.income_band_breaks_usd must be a non-empty list")
+    breaks = tuple(
+        _positive_number(item, f"households.income_band_breaks_usd[{index}]")
+        for index, item in enumerate(value)
+    )
+    if list(breaks) != sorted(breaks) or len(set(breaks)) != len(breaks):
+        raise ConfigurationError("households.income_band_breaks_usd must be strictly increasing")
+    if any(not float(item).is_integer() for item in breaks):
+        raise ConfigurationError("households.income_band_breaks_usd must be whole dollars")
+    return breaks
+
+
+def _peak_hours(value: object) -> tuple[int, ...]:
+    if not isinstance(value, list) or not value:
+        raise ConfigurationError("orders.peak_hours must be a non-empty list")
+    hours: list[int] = []
+    for index, item in enumerate(value):
+        if isinstance(item, bool) or not isinstance(item, int) or not 0 <= item <= 23:
+            raise ConfigurationError(f"orders.peak_hours[{index}] must be an hour from 0 through 23")
+        hours.append(item)
+    if len(set(hours)) != len(hours):
+        raise ConfigurationError("orders.peak_hours contains duplicates")
+    return tuple(hours)
 
 
 def _parse_strategy(raw: object, index: int) -> StrategyConfig:

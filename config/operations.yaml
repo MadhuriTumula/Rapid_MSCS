@@ -1,5 +1,5 @@
-# Operating rules for the three delivery strategies. Driver counts and
-# shift hours stay null until Phase 5.
+# Operating rules for the three delivery strategies.
+# Driver counts are assumptions for the prototype, not an observed workforce.
 data_class: assumed_input
 strategies:
   - id: store_anchored
@@ -22,10 +22,10 @@ strategies:
       A driver who is delivering is not available.
     driver_may_switch_stores: true
     repositions_when_idle: true
-driver_count: null
-shift_start_hour: null
-shift_end_hour: null
-driver_capacity_orders: null
+driver_count: 8
+shift_start_hour: 8
+shift_end_hour: 21
+driver_capacity_orders: 1
 availability_rules:
   - A driver cannot receive two simultaneous deliveries.
   - A driver cannot be assigned while off shift.
@@ -40,6 +40,24 @@ driver_states:
   - returning
   - repositioning
   - off_shift
+zones:
+  zone_count: 2
+  method: household_kmeans
+  zone_store_max_minutes: 10
+  kmeans_iterations: 30
+outputs:
+  delivery_zones: data/processed/boundaries/delivery_zones.geojson
+  zone_store_assignment: data/processed/stores/zone_store_assignment.csv
+  driver_config: config/driver_config.yaml
+  driver_strategy_config: config/driver_strategy_config.yaml
+  driver_checks: results/tables/driver_model_checks.csv
 note: >
-  These flags define the three strategies. They are not evidence that any
-  strategy performs better. Counts and hours are unset.
+  Each strategy has its own fleet of driver_count drivers. The fleets are
+  alternatives, not a combined staff of three times that count. Eight drivers
+  let the store-anchored fleet place two drivers at each of the four selected
+  stores. The shift is a local operating window, not an observed schedule.
+  Capacity is one order because a driver cannot carry two simultaneous
+  deliveries. Zones are a seeded k-means partition of synthetic households,
+  dissolved to block groups. A store is eligible for a zone when it lies in
+  that zone or the estimated drive to the zone anchor is within
+  zone_store_max_minutes. These rules do not say which strategy performs better.

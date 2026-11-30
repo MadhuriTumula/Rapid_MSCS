@@ -12,7 +12,15 @@ The repository root is the project root. Shared code is in `src/utils`.
 | `utils.config` | Load and validate the YAML configuration |
 | `utils.logging` | Write `logs/project.log` and a console handler without duplicating handlers |
 
-`IMPLEMENTED_PHASE` in `utils/__init__.py` is 2.
+`IMPLEMENTED_PHASE` in `utils/__init__.py` is 5.
+
+Phase 3 lives in `demand`. `demand.households` places points, `demand.orders` draws the three scenarios, and `demand.phase3` writes the tables, GeoJSON, map, and hourly chart. Phase 4 lives in `gis` and `optimization.assignment`. `gis.network_times` snaps coordinates and runs Dijkstra. `gis.isochrones` buffers reachable edges. `gis.phase4` writes the matrix, assignment, coverage, and service map. Phase 5 lives in `simulation` and `gis.zones`. `simulation.driver_state_model` is the state machine. `simulation.phase5` writes zones, the roster, and the strategy checks. Generated driver YAML under `config/` is an output of Phase 5. `load_project()` does not read it.
+
+```bash
+.venv/bin/python -m demand.phase3
+.venv/bin/python -m gis.phase4
+.venv/bin/python -m simulation.phase5
+```
 
 Phase 2 settings are in `config/geography.yaml`, which is separate from the study-area file. Run:
 
@@ -32,7 +40,7 @@ Phase 1 commands:
 
 `data_collection.phase1` downloads the configured neighborhoods and the Overpass supermarket query, dissolves the study polygon, classifies candidates, and writes the map. Duplicate candidates use the same normalized name, or an unnamed point beside a named store, within `duplicate_distance_meters` in the projected CRS. A brand is never copied from a name. Confirmed and excluded stores must be present in the download; a confirmation cannot create a store.
 
-Later pipeline directories exist so the layout is stable. Their `__init__.py` files state that they are not implemented.
+Dispatch and routing stay in later phases. The optimization package currently holds the Phase 4 assignment heuristic. The simulation package currently holds the Phase 5 driver state model. The Streamlit dashboard remains later.
 
 ## Configuration
 
@@ -44,11 +52,13 @@ Later pipeline directories exist so the layout is stable. Their `__init__.py` fi
 - `config/operations.yaml`
 - `config/simulation.yaml`
 - `config/costs.yaml`
+- `config/geography.yaml`
+- `config/service.yaml`
 - `config/logging.yaml`
 
-`logging.yaml` is an addition to the six research files. It stores the log level and file name.
+`geography.yaml`, `service.yaml`, and `logging.yaml` sit beside the original research files. Logging stores the log level and file name. Geography stores the network buffer, snap distance, and fallback speeds. Service stores the travel-time thresholds and the assignment share.
 
-The loader rejects a missing file, an empty file, a missing key, and an unknown key. It checks that FIPS codes join, that the three strategy ids and flags match the specification, and that a source marked `retrieved` has an access date. Phase 0 marks no source as retrieved.
+The loader rejects a missing file, an empty file, a missing key, and an unknown key. It checks that FIPS codes join, that the three strategy ids and flags match the specification, and that a source marked `retrieved` has an access date. Neighborhoods, stores, roads, buildings, TIGER/Line, and ACS are retrieved. BLS wages and EIA fuel prices are still not retrieved.
 
 A null amount stays null. `CostsConfig.amount()` returns `None` for every component while `sourcing_status` is `not_sourced`.
 
@@ -70,7 +80,7 @@ Section 5 names and CSV columns:
 | Processing performed | `processing_performed` |
 | Known limitations | `known_limitations` |
 
-Additional columns are `id`, `status`, `data_class`, and `intended_use`. `id` joins a row to the YAML record. `status` and `data_class` record that the row has not been downloaded. `intended_use` says which later phase expects the source.
+Additional columns are `id`, `status`, `data_class`, and `intended_use`. `id` joins a row to the YAML record. `status` is `retrieved` or `not_retrieved`. `intended_use` says which phase expects the source.
 
 Whitespace in the CSV is normalized. The test `test_data_source_register_matches_configuration` compares the CSV with the YAML after the same normalization.
 

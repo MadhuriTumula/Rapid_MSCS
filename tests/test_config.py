@@ -66,14 +66,23 @@ def test_real_project_configuration_loads() -> None:
     assert config.study_area.geography.county_geoid == "13121"
     assert config.demand.random_seed == 20261130
     assert config.demand.scenario_names == ("low", "medium", "high")
-    assert config.demand.mean_orders_per_scenario is None
-    assert config.demand.hourly_arrival_weights is None
+    assert config.demand.mean_orders_per_scenario == (("low", 0.02), ("medium", 0.05), ("high", 0.10))
+    assert len(config.demand.hourly_arrival_weights) == 24
+    assert config.demand.households.demand_weight_rule == "uniform_one"
+    assert config.demand.orders.arrival_process == "poisson_per_household"
+    assert config.service.travel_time_thresholds_minutes == (10, 15, 20, 30)
+    assert config.service.assignment_threshold_minutes == 20
+    assert config.service.max_household_share == 0.4
     assert tuple(item.id for item in config.operations.strategies) == (
         "store_anchored",
         "zone_based",
         "dynamic_repositioning",
     )
-    assert config.operations.driver_count is None
+    assert config.operations.driver_count == 8
+    assert config.operations.shift_start_hour == 8
+    assert config.operations.shift_end_hour == 21
+    assert config.operations.driver_capacity_orders == 1
+    assert config.operations.zones.zone_count == 2
     assert config.simulation.horizon_hours is None
     assert config.simulation.traffic_multiplier is None
     assert config.costs.sourcing_status == "not_sourced"
@@ -155,6 +164,24 @@ def test_retrieved_source_requires_an_access_date(project_copy: Path) -> None:
 
     _rewrite(project_copy, "data_sources.yaml", mark_retrieved)
     with pytest.raises(ConfigurationError, match="date_accessed"):
+        load_project(project_copy)
+
+
+def test_pick_time_must_match_the_item_formula(project_copy: Path) -> None:
+    def mismatch(loaded: dict) -> None:
+        loaded["pick_time_minutes"]["low"] = 99
+
+    _rewrite(project_copy, "demand.yaml", mismatch)
+    with pytest.raises(ConfigurationError, match="pick_time"):
+        load_project(project_copy)
+
+
+def test_driver_capacity_stays_at_one_order(project_copy: Path) -> None:
+    def extra(loaded: dict) -> None:
+        loaded["driver_capacity_orders"] = 2
+
+    _rewrite(project_copy, "operations.yaml", extra)
+    with pytest.raises(ConfigurationError, match="simultaneous"):
         load_project(project_copy)
 
 
