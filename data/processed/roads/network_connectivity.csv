@@ -1,0 +1,2 @@
+nodes,edges,weak_components,largest_component_nodes,largest_component_share,buffer_meters,analysis_crs,storage_crs,travel_time_basis,stores_snapped,stores_unsnapped
+1061,2535,1,1061,1.000000,1000.0,EPSG:32616,EPSG:4326,edge_length_and_speed_estimate,4,0

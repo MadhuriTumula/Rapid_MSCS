@@ -8,9 +8,9 @@ The authoritative requirements are in [PROJECT_SPECIFICATION.md](PROJECT_SPECIFI
 
 ## Current status
 
-Implemented phase: **1**.
+Implemented phase: **2**.
 
-Phase 1 defines the study polygon from four official City of Atlanta neighborhoods and classifies OpenStreetMap supermarkets. Phases 2 through 13 are not started.
+Phase 1 defines the study polygon and classifies supermarkets. Phase 2 adds the driving network, 2024 block groups, and residential buildings. Phases 3 through 13 are not started.
 
 ## Environment
 
@@ -25,7 +25,7 @@ python -m pip install -r requirements.txt
 python -m pip install -e . --no-deps --no-build-isolation
 ```
 
-Installed packages are pinned in [requirements.txt](requirements.txt). Phase 1 adds GeoPandas, pandas, and Folium. OSMnx remains an optional extra until the road-network phase. OR-Tools, SimPy, and Streamlit are still optional and are not installed.
+Installed packages are pinned in [requirements.txt](requirements.txt). Phase 2 adds OSMnx and NetworkX. OR-Tools, SimPy, and Streamlit are still optional and are not installed.
 
 ## Commands
 
@@ -49,6 +49,15 @@ Run Phase 1 from the repository root:
 ```
 
 `--refresh` downloads the neighborhood service and Overpass again. Without it, the saved raw files are reused. The study polygon is `data/processed/boundaries/study_area.geojson`. The store map is `results/maps/store_locations_map.html`.
+
+Run Phase 2 from the repository root:
+
+```bash
+.venv/bin/python -m data_collection.phase2
+.venv/bin/python -m data_collection.phase2 --refresh
+```
+
+Phase 2 reads the saved study polygon. It writes the driving graph, block groups, residential buildings, and the two maps under `data/processed/` and `results/maps/`.
 
 Logs are written to `logs/project.log` after `configure_logging()` is called. Phase 0 does not run a pipeline, so importing the configuration does not create a log entry.
 

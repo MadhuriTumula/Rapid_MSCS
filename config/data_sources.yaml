@@ -48,18 +48,24 @@ datasets:
   - id: acs_5_year
     dataset_name: American Community Survey 5-year estimates
     source_organization: U.S. Census Bureau
-    source_url: https://www.census.gov/programs-surveys/acs/data/data-via-api.html
-    date_accessed: null
-    geographic_coverage: United States block groups. The project will use block groups that intersect the study area.
-    data_year: null
+    source_url: https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/
+    date_accessed: "2026-11-30"
+    geographic_coverage: >
+      2024 ACS 5-year table-based summary files, filtered to block-group rows
+      in Fulton County, Georgia, then to block groups that intersect the study area.
+    data_year: "2024"
     license_or_usage: >
-      U.S. Census Bureau data are U.S. government works. The license was not
-      re-verified by a download in Phase 0.
-    processing_performed: not_retrieved
+      U.S. Census Bureau data are U.S. government works.
+    processing_performed: >
+      The Census data API required a key and was not used. Tables B01003,
+      B11001, B19013, B25003, B25044, and B11016 were streamed from the 2024
+      5-year table-based summary files. Rows whose GEO_ID starts with
+      1500000US13121 were saved. Special values were kept and labeled.
     known_limitations: >
-      The 2024 ACS 5-year release has not been checked. Block-group margins
-      of error must be kept. These tables are not grocery orders.
-    status: not_retrieved
+      Margins of error are retained. A special value is not a measured number.
+      Income, tenure, and vehicles are not grocery orders. Only Fulton County
+      block-group rows were kept from the national files.
+    status: retrieved
     data_class: public_source
     intended_use: >
       Block-group population, households, income, tenure, vehicles, and
@@ -67,20 +73,64 @@ datasets:
   - id: tiger_line_block_groups
     dataset_name: TIGER/Line block groups
     source_organization: U.S. Census Bureau
-    source_url: https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html
-    date_accessed: null
-    geographic_coverage: United States block groups. The project will use block groups that intersect the study area.
-    data_year: null
+    source_url: https://www2.census.gov/geo/tiger/TIGER2024/BG/tl_2024_13_bg.zip
+    date_accessed: "2026-11-30"
+    geographic_coverage: >
+      2024 TIGER/Line block groups for Georgia, filtered to Fulton County and
+      then to block groups that intersect the study area.
+    data_year: "2024"
     license_or_usage: >
-      U.S. Census Bureau data are U.S. government works. The license was not
-      re-verified by a download in Phase 0.
-    processing_performed: not_retrieved
+      U.S. Census Bureau data are U.S. government works.
+    processing_performed: >
+      Downloaded the 2024 Georgia block-group shapefile, read its published
+      CRS, transformed storage geometries to EPSG:4326, and kept features that
+      intersect the study polygon.
     known_limitations: >
-      The TIGER/Line vintage must match the ACS tables. The file has not
-      been downloaded.
-    status: not_retrieved
+      The vintage matches the 2024 ACS 5-year tables. The source CRS is
+      NAD83, EPSG:4269. Block groups that only touch the study boundary are
+      included.
+    status: retrieved
     data_class: public_source
     intended_use: Block-group polygons for joining ACS tables.
+  - id: openstreetmap_drive_network
+    dataset_name: OpenStreetMap driving network
+    source_organization: OpenStreetMap contributors
+    source_url: https://www.openstreetmap.org
+    date_accessed: "2026-11-30"
+    geographic_coverage: >
+      Driving roads within 1000 meters of the study polygon, retrieved with OSMnx.
+    data_year: null
+    license_or_usage: >
+      Open Database License (ODbL) 1.0.
+      https://opendatacommons.org/licenses/odbl/1-0/
+    processing_performed: >
+      Downloaded a driving graph with OSMnx. Edge lengths come from OSM.
+      Travel time is length divided by OSM maxspeed or a configured fallback.
+    known_limitations: >
+      Travel times are estimates. They are not live traffic measurements.
+      Edges without maxspeed use assumed fallback speeds.
+    status: retrieved
+    data_class: public_source
+    intended_use: Road network and estimated travel times.
+  - id: openstreetmap_buildings
+    dataset_name: OpenStreetMap building footprints
+    source_organization: OpenStreetMap contributors
+    source_url: https://www.openstreetmap.org
+    date_accessed: "2026-11-30"
+    geographic_coverage: Building features that intersect the study polygon.
+    data_year: null
+    license_or_usage: >
+      Open Database License (ODbL) 1.0.
+      https://opendatacommons.org/licenses/odbl/1-0/
+    processing_performed: >
+      Downloaded building features with OSMnx and kept footprints whose tags
+      identify residential use. building=yes alone is not classified as residential.
+    known_limitations: >
+      OSM building coverage is incomplete. Untagged or generically tagged
+      buildings are excluded from the residential file and counted in the summary.
+    status: retrieved
+    data_class: public_source
+    intended_use: Residential building footprints for later household placement.
   - id: atlanta_neighborhoods
     dataset_name: City of Atlanta official neighborhoods
     source_organization: City of Atlanta Department of City Planning GIS

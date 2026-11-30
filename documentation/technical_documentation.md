@@ -12,7 +12,16 @@ The repository root is the project root. Shared code is in `src/utils`.
 | `utils.config` | Load and validate the YAML configuration |
 | `utils.logging` | Write `logs/project.log` and a console handler without duplicating handlers |
 
-`IMPLEMENTED_PHASE` in `utils/__init__.py` is 1.
+`IMPLEMENTED_PHASE` in `utils/__init__.py` is 2.
+
+Phase 2 settings are in `config/geography.yaml`, which is separate from the study-area file. Run:
+
+```bash
+.venv/bin/python -m data_collection.phase2
+.venv/bin/python -m data_collection.phase2 --refresh
+```
+
+OSMnx downloads the driving graph and building footprints. Edge travel time is calculated in `preprocessing.network` from length and speed. ACS special values are classified in `preprocessing.census_values` and are not replaced with zero. `building=yes` is not residential unless another tag says so.
 
 Phase 1 commands:
 

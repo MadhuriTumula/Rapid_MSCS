@@ -1,0 +1,5 @@
+store_id,name,node_id,snap_distance_m,snapped,max_snap_meters,analysis_crs,storage_crs
+osm-node-5735187122,Publix,2239696512,171.05,True,250.0,EPSG:32616,EPSG:4326
+osm-node-5899746387,Trader Joe's,69536506,134.33,True,250.0,EPSG:32616,EPSG:4326
+osm-node-9453819821,Publix,5424223517,140.13,True,250.0,EPSG:32616,EPSG:4326
+osm-way-775655481,The Fresh Market,69217182,157.95,True,250.0,EPSG:32616,EPSG:4326

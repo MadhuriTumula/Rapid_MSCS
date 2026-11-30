@@ -13,6 +13,7 @@ Phase 0 records decisions that are explicit and leaves later scientific choices 
 - The three delivery strategies are `store_anchored`, `zone_based`, and `dynamic_repositioning`, with the driver rules in `config/operations.yaml`.
 - Simulation time will be measured in minutes.
 - Currency for later cost calculations is USD.
+- Driving edges without a usable OSM maxspeed use the fallback speeds in `config/geography.yaml`. Those speeds are assumptions. The network buffer is 1,000 meters and the maximum store-to-node snap distance is 250 meters.
 
 ## Left unset
 

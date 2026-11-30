@@ -82,9 +82,17 @@ def test_real_project_configuration_loads() -> None:
     retrieved = {
         item.id: item for item in config.data_sources.datasets if item.status == "retrieved"
     }
-    assert set(retrieved) == {"openstreetmap_supermarkets", "atlanta_neighborhoods"}
+    assert set(retrieved) == {
+        "openstreetmap_supermarkets",
+        "atlanta_neighborhoods",
+        "acs_5_year",
+        "tiger_line_block_groups",
+        "openstreetmap_drive_network",
+        "openstreetmap_buildings",
+    }
     assert retrieved["atlanta_neighborhoods"].date_accessed == "2026-11-30"
-    assert config.data_sources.dataset("acs_5_year").status == "not_retrieved"
+    assert retrieved["acs_5_year"].data_year == "2024"
+    assert retrieved["tiger_line_block_groups"].data_year == "2024"
     assert config.data_sources.dataset("openstreetmap").date_accessed is None
 
 

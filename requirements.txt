@@ -1,10 +1,11 @@
-# Phase 0 and Phase 1 dependencies.
-# GeoPandas, pandas, and Folium are required to build the study polygon,
-# classify stores, and write the store map.
-# OSMnx stays in the pyproject geo extra until the Phase 2 road network.
+# Phase 0 through Phase 2 dependencies.
+# OSMnx retrieves the driving network and building footprints.
+# Census tables are downloaded as public summary files, not through an API key.
 pyyaml==6.0.3
 pytest==9.1.1
 geopandas==1.2.0
 pandas==3.1.2
 folium==1.0.0
 numpy==2.5.4
+osmnx==2.2.0
+networkx==3.7

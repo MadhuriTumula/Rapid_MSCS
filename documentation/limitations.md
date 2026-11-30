@@ -1,5 +1,14 @@
 # Limitations
 
+## Phase 2
+
+- The Census data API required a key, so the 2024 ACS 5-year tables were read from the Census Bureau's table-based summary files and filtered to Fulton County block groups.
+- Block groups that intersect the study polygon also cover land outside it. A sum of their population is not the population inside the polygon.
+- Two intersecting block groups have a median-income special value rather than a reported dollar amount. Those rows are kept.
+- 1,442 of 2,535 driving edges have no usable OSM maxspeed, so their speeds are the configured fallback assumptions. Travel times are estimates, not traffic observations.
+- `building=yes` without a residential-use tag is not treated as residential. 616 building features were left out of the residential file for that reason. OSM building coverage can still be incomplete.
+- Store points snap to the nearest driving node. The four selected stores are 134–172 m from that node.
+
 ## Phase 1
 
 - The City neighborhood service returned null FULLFIPS for every selected neighborhood. County membership is not proven by that field.

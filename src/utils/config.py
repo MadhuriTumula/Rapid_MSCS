@@ -297,6 +297,7 @@ class ProjectConfig:
     simulation: SimulationConfig
     costs: CostsConfig
     logging: LoggingConfig
+    geography: "GeographyConfig"
 
 
 def load_yaml(path: Path) -> Any:
@@ -340,7 +341,15 @@ def load_project(project_root: Path | None = None) -> ProjectConfig:
         simulation=_parse_simulation(load_yaml(config_dir / SIMULATION_FILE)),
         costs=_parse_costs(load_yaml(config_dir / COSTS_FILE)),
         logging=load_logging_config(root),
+        geography=_load_geography(load_yaml(config_dir / "geography.yaml"), root),
     )
+
+
+def _load_geography(raw: object, project_root: Path) -> object:
+    """Load Phase 2 settings. Imported lazily so the parser can reuse this module."""
+    from utils.geography_config import parse_geography
+
+    return parse_geography(raw, project_root)
 
 
 def _existing_root(project_root: Path) -> Path:

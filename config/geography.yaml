@@ -1,0 +1,84 @@
+# Phase 2 geographic settings. Speeds without an OSM maxspeed tag are assumptions.
+# Travel times computed from them are estimates, not traffic observations.
+data_class: assumed_input
+network:
+  buffer_meters: 1000
+  max_snap_meters: 250
+  network_type: drive
+  fallback_speed_kph:
+    motorway: 90
+    trunk: 80
+    primary: 55
+    secondary: 45
+    tertiary: 40
+    residential: 30
+    living_street: 15
+    unclassified: 30
+    service: 20
+    motorway_link: 50
+    trunk_link: 45
+    primary_link: 40
+    secondary_link: 35
+    tertiary_link: 30
+    default: 30
+  note: >
+    Fallback speeds are assumptions for edges that have no usable OSM maxspeed.
+    They are not observed traffic speeds.
+census:
+  year: "2024"
+  product: acs5
+  state_fips: "13"
+  county_fips: "121"
+  block_group_prefix: "1500000US13121"
+  api_note: >
+    The Census data API responded that a key is required. These tables are
+    read from the public 2024 ACS 5-year table-based summary files instead.
+  tables:
+    - id: B01003
+      url: https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b01003.dat
+    - id: B11001
+      url: https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b11001.dat
+    - id: B19013
+      url: https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b19013.dat
+    - id: B25003
+      url: https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b25003.dat
+    - id: B25044
+      url: https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b25044.dat
+    - id: B11016
+      url: https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b11016.dat
+tiger:
+  year: "2024"
+  url: https://www2.census.gov/geo/tiger/TIGER2024/BG/tl_2024_13_bg.zip
+  source_crs: EPSG:4269
+buildings:
+  residential_values:
+    - residential
+    - house
+    - apartments
+    - detached
+    - semidetached_house
+    - terrace
+    - dormitory
+    - bungalow
+    - cabin
+    - farm
+    - static_caravan
+    - houseboat
+  residential_use_values:
+    - residential
+outputs:
+  road_network: data/processed/roads/road_network.graphml
+  road_nodes: data/processed/roads/road_nodes.csv
+  road_edges: data/processed/roads/road_edges.csv
+  network_summary: data/processed/roads/network_connectivity.csv
+  store_snap: data/processed/roads/store_network_snap.csv
+  block_groups: data/processed/boundaries/block_groups.geojson
+  acs_demographics: data/processed/boundaries/acs_demographics.csv
+  acs_unmatched: data/processed/boundaries/acs_rows_without_geometry.csv
+  residential_buildings: data/processed/buildings/residential_buildings.geojson
+  building_summary: data/processed/buildings/building_classification_summary.csv
+  demographic_map: results/maps/demographic_maps.html
+  road_map: results/maps/road_network_map.html
+  raw_tiger: data/raw/census/tl_2024_13_bg.zip
+  raw_acs_dir: data/raw/census/acs_2024_fulton
+  raw_buildings: data/raw/buildings/buildings_raw.geojson
