@@ -13,3 +13,5 @@ networkx==3.7
 scipy==1.18.1
 # Phase 7 runs the discrete-event simulation with SimPy.
 simpy==4.1.1
+# Phase 11 displays saved outputs. Version 1.67 accepts the project's pandas 3.
+streamlit==1.67.0

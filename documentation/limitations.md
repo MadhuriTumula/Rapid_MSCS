@@ -22,6 +22,12 @@
 - The Fresh Market record remains potential. Dynamic repositioning records where a driver may move. It does not decide whether that move is worth its cost.
 - Shapely printed `invalid value encountered` while buffering the study polygon by 5 centimeters and while buffering road corridors. The written household points lie inside the study area, and the service-area polygons are valid and non-empty. Household coverage does not use those polygons.
 
+## Phase 11
+
+- The dashboard displays saved files. It does not check that those files still match the configuration, and it does not recompute a result when a filter changes.
+- Maps larger than 1.5 MB are not embedded until the reader asks. The service-area map is in that group.
+- Reference strategies on the simulation page fall back to the store-anchored simulation, with a note that the reference was not simulated separately.
+
 ## Phase 10
 
 - Five replications, not one, support every mean. The 95 percent intervals are not adjusted for the 14 factors, so they describe run-to-run uncertainty for one comparison at a time.

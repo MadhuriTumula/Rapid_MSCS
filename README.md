@@ -8,9 +8,9 @@ The authoritative requirements are in [PROJECT_SPECIFICATION.md](PROJECT_SPECIFI
 
 ## Current status
 
-Implemented phase: **10**.
+Implemented phase: **11**.
 
-Phase 1 defines the study polygon and classifies supermarkets. Phase 2 adds the driving network, 2024 block groups, and residential buildings. Phase 3 places synthetic households and draws low, medium, and high orders. Phase 4 assigns households on estimated driving time and writes coverage. Phase 5 builds delivery zones and the three driver strategies. Phase 6 replays dispatch, routing, and batching for each strategy and scenario on network driving times. Phase 7 simulates picking, packing, staging, dispatch, and delivery with SimPy over repeated seeded replications. Phase 8 prices the simulated activity with public wage, fuel, and vehicle benchmarks and labeled assumptions, and estimates contribution and break-even volume under assumed revenue. Phase 9 compares the three strategies on those shared results and adds retailer-operated and third-party reference rows. The references are labeled estimates, not company measurements. Phase 10 varies one operating parameter at a time and searches a staffing grid. Phases 11 through 13 are not started.
+Phase 1 defines the study polygon and classifies supermarkets. Phase 2 adds the driving network, 2024 block groups, and residential buildings. Phase 3 places synthetic households and draws low, medium, and high orders. Phase 4 assigns households on estimated driving time and writes coverage. Phase 5 builds delivery zones and the three driver strategies. Phase 6 replays dispatch, routing, and batching for each strategy and scenario on network driving times. Phase 7 simulates picking, packing, staging, dispatch, and delivery with SimPy over repeated seeded replications. Phase 8 prices the simulated activity with public wage, fuel, and vehicle benchmarks and labeled assumptions, and estimates contribution and break-even volume under assumed revenue. Phase 9 compares the three strategies on those shared results and adds retailer-operated and third-party reference rows. The references are labeled estimates, not company measurements. Phase 10 varies one operating parameter at a time and searches a staffing grid. Phase 11 is a local Streamlit dashboard that reads those saved outputs. Phases 12 and 13 are not started.
 
 ## Environment
 
@@ -25,7 +25,7 @@ python -m pip install -r requirements.txt
 python -m pip install -e . --no-deps --no-build-isolation
 ```
 
-Installed packages are pinned in [requirements.txt](requirements.txt). Phase 2 adds OSMnx and NetworkX. Phase 6 adds SciPy, whose `milp` function runs the HiGHS solver. Phase 7 adds SimPy. OR-Tools and Streamlit are still optional and are not installed.
+Installed packages are pinned in [requirements.txt](requirements.txt). Phase 2 adds OSMnx and NetworkX. Phase 6 adds SciPy, whose `milp` function runs the HiGHS solver. Phase 7 adds SimPy. Phase 11 adds Streamlit 1.67, which keeps pandas 3. OR-Tools is still optional and is not installed.
 
 ## Commands
 
@@ -105,6 +105,12 @@ Run Phase 10 after Phase 8. The default run uses five replications and takes abo
 ```
 
 Phase 10 writes `results/tables/sensitivity_results.csv`, `results/tables/optimization_results.csv`, `results/charts/sensitivity_charts.html`, and `results/reports/experiment_summary.md`. Levels are set in `config/experiments.yaml`. A run with one replication is rejected.
+
+Run the dashboard from the repository root. It reads the saved tables and maps and does not rerun the research.
+
+```bash
+.venv/bin/python -m streamlit run dashboard/app.py
+```
 
 Logs are written to `logs/project.log` after `configure_logging()` is called. Phase 0 does not run a pipeline, so importing the configuration does not create a log entry.
 
