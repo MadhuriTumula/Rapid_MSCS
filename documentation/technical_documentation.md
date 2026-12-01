@@ -12,7 +12,7 @@ The repository root is the project root. Shared code is in `src/utils`.
 | `utils.config` | Load and validate the YAML configuration |
 | `utils.logging` | Write `logs/project.log` and a console handler without duplicating handlers |
 
-`IMPLEMENTED_PHASE` in `utils/__init__.py` is 9.
+`IMPLEMENTED_PHASE` in `utils/__init__.py` is 10.
 
 Phase 3 lives in `demand`. `demand.households` places points, `demand.orders` draws the three scenarios, and `demand.phase3` writes the tables, GeoJSON, map, and hourly chart. Phase 4 lives in `gis` and `optimization.assignment`. `gis.network_times` snaps coordinates and runs Dijkstra. `gis.isochrones` buffers reachable edges. `gis.phase4` writes the matrix, assignment, coverage, and service map. Phase 5 lives in `simulation` and `gis.zones`. `simulation.driver_state_model` is the state machine. `simulation.phase5` writes zones, the roster, and the strategy checks. Generated driver YAML under `config/` is an output of Phase 5. `load_project()` does not read it.
 
@@ -56,6 +56,12 @@ Phase 9 lives in `evaluation`. `evaluation.comparison` checks that the three str
 .venv/bin/python -m evaluation.phase9
 ```
 
+Phase 10 lives in `evaluation.phase10`. It calls the Phase 7 simulation for operating changes and the Phase 8 cost function for wage and fuel changes. `evaluation.sensitivity` computes means, sample standard deviations, and 95 percent t intervals. `evaluation.experiment_report` writes the summary from those tables. `config/experiments.yaml` is parsed by `utils.experiment_config`. A reposition check can be skipped for a configured number of rounds; the default remains every round, which is what Phases 6 and 7 use.
+
+```bash
+.venv/bin/python -m evaluation.phase10
+```
+
 ## Configuration
 
 `load_project()` requires these files:
@@ -71,6 +77,7 @@ Phase 9 lives in `evaluation`. `evaluation.comparison` checks that the three str
 - `config/logging.yaml`
 - `config/dispatch.yaml`
 - `config/comparison.yaml`
+- `config/experiments.yaml`
 
 `geography.yaml`, `service.yaml`, `dispatch.yaml`, and `logging.yaml` sit beside the original research files. Logging stores the log level and file name. Geography stores the network buffer, snap distance, and fallback speeds. Service stores the travel-time thresholds and the assignment share. Dispatch stores the round length, deadlines, batch window, objective weights, repositioning limits, solver settings, and the fixed output paths. `simulation.yaml` is parsed by `utils.simulation_config`. It holds the period, replications, scenarios, dispatch method, store operations, seed offsets, the number of replications kept in the event log, and the output paths. `traffic_multiplier` stays null, so travel is free-flow.
 

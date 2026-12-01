@@ -25,6 +25,7 @@ LOGGING_FILE = "logging.yaml"
 SERVICE_FILE = "service.yaml"
 DISPATCH_FILE = "dispatch.yaml"
 COMPARISON_FILE = "comparison.yaml"
+EXPERIMENTS_FILE = "experiments.yaml"
 
 SCENARIO_NAMES = ("low", "medium", "high")
 STRATEGY_IDS = ("store_anchored", "zone_based", "dynamic_repositioning")
@@ -350,6 +351,7 @@ class ProjectConfig:
     service: "ServiceConfig"
     dispatch: "DispatchConfig"
     comparison: "ComparisonConfig"
+    experiments: "ExperimentsConfig"
 
 
 def load_yaml(path: Path) -> Any:
@@ -397,6 +399,7 @@ def load_project(project_root: Path | None = None) -> ProjectConfig:
         service=_load_service(load_yaml(config_dir / SERVICE_FILE), root),
         dispatch=_load_dispatch(load_yaml(config_dir / DISPATCH_FILE), root),
         comparison=_load_comparison(load_yaml(config_dir / COMPARISON_FILE), root, sources),
+        experiments=_load_experiments(load_yaml(config_dir / EXPERIMENTS_FILE), root),
     )
 
 
@@ -424,6 +427,35 @@ def _load_service(raw: object, project_root: Path) -> object:
     from utils.service_config import parse_service
 
     return parse_service(raw, project_root)
+
+
+def _load_experiments(raw: object, project_root: Path) -> object:
+    from utils.experiment_config import parse_experiments
+
+    return parse_experiments(raw, project_root, load_project_without_experiments(project_root))
+
+
+def load_project_without_experiments(project_root: Path):
+    """The experiment parser checks baselines against the other configuration files."""
+    root = _existing_root(project_root)
+    config_dir = root / "config"
+    study_area = _parse_study_area(load_yaml(config_dir / STUDY_AREA_FILE), root)
+    sources = _parse_data_sources(load_yaml(config_dir / DATA_SOURCES_FILE))
+    return ProjectConfig(
+        project_root=root,
+        study_area=study_area,
+        data_sources=sources,
+        demand=_parse_demand(load_yaml(config_dir / DEMAND_FILE), root),
+        operations=_parse_operations(load_yaml(config_dir / OPERATIONS_FILE), root),
+        simulation=_load_simulation(load_yaml(config_dir / SIMULATION_FILE), root),
+        costs=_load_costs(load_yaml(config_dir / COSTS_FILE), root, sources),
+        logging=load_logging_config(root),
+        geography=_load_geography(load_yaml(config_dir / "geography.yaml"), root),
+        service=_load_service(load_yaml(config_dir / SERVICE_FILE), root),
+        dispatch=_load_dispatch(load_yaml(config_dir / DISPATCH_FILE), root),
+        comparison=_load_comparison(load_yaml(config_dir / COMPARISON_FILE), root, sources),
+        experiments=None,
+    )
 
 
 def _load_comparison(raw: object, project_root: Path, data_sources: DataSourcesConfig) -> object:

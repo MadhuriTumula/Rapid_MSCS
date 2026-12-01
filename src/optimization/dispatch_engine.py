@@ -71,6 +71,7 @@ class EngineSettings:
     hourly_weights: tuple
     store_nodes: dict
     location_nodes: dict
+    reposition_every_rounds: int = 1
 
 
 @dataclass

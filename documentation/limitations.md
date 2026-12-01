@@ -22,6 +22,16 @@
 - The Fresh Market record remains potential. Dynamic repositioning records where a driver may move. It does not decide whether that move is worth its cost.
 - Shapely printed `invalid value encountered` while buffering the study polygon by 5 centimeters and while buffering road corridors. The written household points lie inside the study area, and the service-area polygons are valid and non-empty. Household coverage does not use those polygons.
 
+## Phase 10
+
+- Five replications, not one, support every mean. The 95 percent intervals are not adjusted for the 14 factors, so they describe run-to-run uncertainty for one comparison at a time.
+- Order volume and picking capacity move the SLA the most. At medium demand, lowering the order rate to 0.02 raises the store-anchored SLA share by about 0.59, and raising pickers from 2 to 4 raises it by about 0.48. The paired intervals exclude zero. Dropping to the two largest stores lowers the SLA share by about 0.15.
+- Extra drivers barely change the SLA. For store-anchored drivers, 4 drivers instead of 8 changes the SLA share by about 0.005 and lowers cost per completed order by about $3.68. Twelve drivers raises that cost by about $4.02. Driver wages, picker wages, and fuel change cost and do not change the simulated service. A move from the sourced driver wage to $32 raises cost per completed order by about $2.41. The fuel band from $2.50 to $4.50 moves it by less than $0.09.
+- Staging slots from 2 to 20 do not change the SLA. Repositioning less often does not either. Travel-time thresholds from 10 to 30 minutes do not change household coverage, so their service results are the baseline results.
+- On this five-replication baseline, break-even is about 225 to 228 completed orders a day and the runs complete about 331 to 334. That is the same conclusion as Phase 8, on a different seed stream.
+- In the staffing grid, 2 or 4 pickers per store stay below the 80 percent SLA rule at every driver count. Six pickers with 4 drivers meets it, at about 81 to 84 percent SLA and about $13.62 to $13.67 per completed order, which is below the 2-picker, 8-driver baseline. Six pickers with 12 drivers reaches about 85 percent SLA and costs about $18.56 to $18.76 per completed order. The reported point is the cheapest feasible point, not the highest SLA, and it is not a proven optimum.
+- All 141,371 dispatch rounds in the experiments solved to optimality.
+
 ## Phase 9
 
 - The three simulated strategies are compared on identical orders. In medium demand their SLA attainment is 17.6 to 17.7 percent and cost per completed order is $14.33 to $14.64. The cost spread is the extra miles from pooling and repositioning. Service is close because picking, not driving, sets the wait.

@@ -222,6 +222,7 @@ class FulfillmentSimulation:
         self.period_end = self.env.event()
         self.ended = False
         self.trip_number = 0
+        self.dispatch_round_number = 0
         self.output = SimOutput(spec, settings, orders, self.events, self.drivers, self.stores)
 
     def run(self) -> SimOutput:
@@ -412,8 +413,9 @@ class FulfillmentSimulation:
         while self.env.now < self.settings.end_minute - 1e-9:
             self._expire()
             chosen = self._dispatch_round(engine)
-            if self.repositions:
+            if _reposition_this_round(self.repositions, self.dispatch_round_number, engine.reposition_every_rounds):
                 self._reposition(chosen, engine)
+            self.dispatch_round_number += 1
             step = min(engine.epoch_minutes, self.settings.end_minute - self.env.now)
             yield self.env.timeout(step)
         self.ended = True
@@ -624,6 +626,11 @@ class FulfillmentSimulation:
         record.busy_minutes += self.env.now - start
         if record.shift_over:
             self._end_shift(record)
+
+
+def _reposition_this_round(repositions: bool, round_index: int, every_rounds: int) -> bool:
+    """Idle repositioning is considered on round 0 and every ``every_rounds`` rounds after that."""
+    return bool(repositions) and every_rounds > 0 and round_index % every_rounds == 0
 
 
 def simulate(spec, orders, drivers, driver_nodes, home_nodes, times, settings) -> SimOutput:

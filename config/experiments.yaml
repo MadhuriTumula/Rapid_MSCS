@@ -1,0 +1,119 @@
+# Phase 10 one-at-a-time experiments.
+# The level named by baseline_level is the Phase 7 and Phase 8 operating point.
+# Other levels are assumptions used only to measure sensitivity. They are not
+# new sourced costs or observed demand.
+data_class: assumed_input
+scenario: medium
+replications: 5
+minimum_replications: 2
+random_seed: 20261130
+seed_offsets:
+  orders: 5000
+  durations: 8000
+  optimization_orders: 9000
+  optimization_durations: 11000
+outputs:
+  sensitivity_results: results/tables/sensitivity_results.csv
+  optimization_results: results/tables/optimization_results.csv
+  sensitivity_charts: results/charts/sensitivity_charts.html
+  experiment_summary: results/reports/experiment_summary.md
+factors:
+  daily_order_volume:
+    unit: mean orders per household per day
+    baseline_level: medium
+    method: simulated
+    note: Basket value, item count, and pick time stay at the medium scenario.
+    levels: {low: 0.02, medium: 0.05, high: 0.10}
+  hourly_demand_distribution:
+    unit: arrival profile
+    baseline_level: medium
+    method: simulated
+    note: Flat uses equal weights. The evening peak doubles hours 16 through 20 of the baseline profile.
+    levels: {low: flat, medium: baseline, high: evening_peak}
+  number_of_stores:
+    unit: stores
+    baseline_level: medium
+    method: simulated
+    note: Stores are removed from the smallest assigned household count upward. No store is invented.
+    levels: {low: 2, medium: 4, high: 4}
+  number_of_drivers:
+    unit: drivers per strategy
+    baseline_level: medium
+    method: simulated
+    note: Each strategy is rebuilt with this fleet size. The fleets remain alternatives.
+    levels: {low: 4, medium: 8, high: 12}
+  driver_wages:
+    unit: USD per hour
+    baseline_level: medium
+    method: repriced
+    note: The medium value is the sourced Atlanta mean. The other two values are sensitivity bounds.
+    levels: {low: 16.0, medium: 24.28, high: 32.0}
+  picker_wages:
+    unit: USD per hour
+    baseline_level: medium
+    method: repriced
+    note: The medium value is the sourced Atlanta mean. The other two values are sensitivity bounds.
+    levels: {low: 14.0, medium: 18.74, high: 26.0}
+  fuel_prices:
+    unit: USD per gallon
+    baseline_level: medium
+    method: repriced
+    note: The medium value is the sourced Lower Atlantic price. The other two values are sensitivity bounds.
+    levels: {low: 2.5, medium: 3.305, high: 4.5}
+  picking_capacity:
+    unit: pickers per store
+    baseline_level: medium
+    method: simulated
+    note: Picker hours stay 08:00 to 21:00.
+    levels: {low: 1, medium: 2, high: 4}
+  picking_time:
+    unit: multiplier on pick minutes
+    baseline_level: medium
+    method: simulated
+    note: The drawn pick time and the dispatcher's pick estimate are scaled by the same multiplier.
+    levels: {low: 0.75, medium: 1.0, high: 1.5}
+  travel_time_thresholds:
+    unit: minutes
+    baseline_level: medium
+    method: coverage
+    note: Household coverage is read from Phase 4. Service is copied from the baseline only when coverage does not change.
+    levels: {low: 10, medium: 20, high: 30}
+  traffic_multiplier:
+    unit: multiplier on free-flow travel time
+    baseline_level: low
+    method: simulated
+    note: 1.0 is the free-flow baseline. A higher multiplier is a slower-travel scenario, not a traffic count.
+    levels: {low: 1.0, medium: 1.25, high: 1.5}
+  batch_size:
+    unit: orders per trip
+    baseline_level: medium
+    method: simulated
+    note: The dispatcher and the driver limit use the same batch size.
+    levels: {low: 1, medium: 3, high: 3}
+  driver_repositioning_frequency:
+    unit: minutes between reposition checks
+    baseline_level: high
+    method: simulated
+    note: Only dynamic drivers reposition. The baseline checks every dispatch round.
+    levels: {low: 30, medium: 10, high: 2}
+  store_capacity:
+    unit: staging slots per store
+    baseline_level: medium
+    method: simulated
+    note: Staging slots are the simulated store capacity. The household assignment cap is not changed.
+    levels: {low: 2, medium: 10, high: 20}
+optimization:
+  pickers_per_store: [2, 4, 6]
+  driver_count: [4, 8, 12]
+  sla_share_rule: 0.80
+  note: >
+    The grid is searched at medium demand. A point is feasible when its mean
+    share of received orders inside the delivery target is at least the rule.
+    Among feasible points, the lowest cost per completed order is selected.
+    If none is feasible, the highest SLA point is reported and is not called
+    feasible. The search is not a proof of a global optimum.
+note: >
+  Each simulated case uses five replications and the same orders across
+  strategies. Cost-only cases reprice the baseline replications. Conclusions
+  use the replication mean and a 95 percent t interval. Intervals are not
+  adjusted for the number of factors.

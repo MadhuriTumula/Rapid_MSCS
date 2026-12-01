@@ -30,6 +30,7 @@ Phase 0 records decisions that are explicit and leaves later scientific choices 
 - Phase 8 sourced values, all accessed 2026-11-30: BLS OEWS May 2025 hourly mean wages for the Atlanta-Sandy Springs-Roswell MSA, 24.28 USD for light truck drivers and 18.74 for stockers and order fillers. EIA regular gasoline, Lower Atlantic (PADD 1C), week of 2026-11-23: 3.305 USD per gallon. AAA Your Driving Costs 2026, national: maintenance 11.7 cents per mile, insurance 2,098, depreciation 4,422, and license, registration, and taxes 802 USD per year. Fuel economy of 24.0 mpg is derived from AAA's 17.3 cents per mile at 4.152 USD per gallon.
 
 - Phase 9 retailer-operated reference reuses the store-anchored simulation. Its only difference is the labor burden, 1.4287, from the BLS ECEC private-industry ratio for the second quarter of 2026. Third-party service metrics are left empty. The third-party cost uses the store-anchored completed orders and pays the assumed customer delivery fee to a partner. That fee is not a platform price.
+- Phase 10 levels are in `config/experiments.yaml`. The baseline level matches the configured operating point. Other wage and fuel values are sensitivity bounds, not new sourced prices. The evening-peak profile doubles arrival weights for hours 16 through 20. No fifth store is added, and a trip stays at most 3 orders. The staffing rule of an 80 percent SLA share is an experiment setting.
 
 ## Left unset
 
