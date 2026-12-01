@@ -12,7 +12,7 @@ The repository root is the project root. Shared code is in `src/utils`.
 | `utils.config` | Load and validate the YAML configuration |
 | `utils.logging` | Write `logs/project.log` and a console handler without duplicating handlers |
 
-`IMPLEMENTED_PHASE` in `utils/__init__.py` is 8.
+`IMPLEMENTED_PHASE` in `utils/__init__.py` is 9.
 
 Phase 3 lives in `demand`. `demand.households` places points, `demand.orders` draws the three scenarios, and `demand.phase3` writes the tables, GeoJSON, map, and hourly chart. Phase 4 lives in `gis` and `optimization.assignment`. `gis.network_times` snaps coordinates and runs Dijkstra. `gis.isochrones` buffers reachable edges. `gis.phase4` writes the matrix, assignment, coverage, and service map. Phase 5 lives in `simulation` and `gis.zones`. `simulation.driver_state_model` is the state machine. `simulation.phase5` writes zones, the roster, and the strategy checks. Generated driver YAML under `config/` is an output of Phase 5. `load_project()` does not read it.
 
@@ -50,6 +50,12 @@ Phase 8 lives in `economics`. `economics.cost_model` holds one documented formul
 .venv/bin/python -m economics.phase8
 ```
 
+Phase 9 lives in `evaluation`. `evaluation.comparison` checks that the three strategies share each replication's orders, reads the Phase 7 and Phase 8 means, and builds the retailer-operated and third-party rows. `evaluation.report` writes the markdown report from that table. `evaluation.phase9` writes the CSV, the chart page, and the report. `config/comparison.yaml` is parsed by `utils.comparison_config`.
+
+```bash
+.venv/bin/python -m evaluation.phase9
+```
+
 ## Configuration
 
 `load_project()` requires these files:
@@ -64,12 +70,13 @@ Phase 8 lives in `economics`. `economics.cost_model` holds one documented formul
 - `config/service.yaml`
 - `config/logging.yaml`
 - `config/dispatch.yaml`
+- `config/comparison.yaml`
 
 `geography.yaml`, `service.yaml`, `dispatch.yaml`, and `logging.yaml` sit beside the original research files. Logging stores the log level and file name. Geography stores the network buffer, snap distance, and fallback speeds. Service stores the travel-time thresholds and the assignment share. Dispatch stores the round length, deadlines, batch window, objective weights, repositioning limits, solver settings, and the fixed output paths. `simulation.yaml` is parsed by `utils.simulation_config`. It holds the period, replications, scenarios, dispatch method, store operations, seed offsets, the number of replications kept in the event log, and the output paths. `traffic_multiplier` stays null, so travel is free-flow.
 
 The loader rejects a missing file, an empty file, a missing key, and an unknown key. It checks that FIPS codes join, that the three strategy ids and flags match the specification, and that a source marked `retrieved` has an access date. Neighborhoods, stores, roads, buildings, TIGER/Line, ACS, BLS wages, BLS employer compensation costs, EIA gasoline prices, and the AAA fact sheet are retrieved.
 
-`costs.yaml` is parsed by `utils.cost_config`. Every parameter has a value, unit, basis, and note. A `sourced` or `derived_from_source` parameter must name a retrieved dataset and give its series, reference period, and geography. An `assumed` parameter cannot name a source. The delivery fee and basket margin share must stay assumed. Each of the 14 components has a method: `formula`, `daily_amount` with a stated amount, or `not_estimated` with a null amount. Null is never read as zero. The sensitivity grid must contain the base revenue values.
+`costs.yaml` is parsed by `utils.cost_config`. Every parameter has a value, unit, basis, and note. A `sourced` or `derived_from_source` parameter must name a retrieved dataset and give its series, reference period, and geography. An `assumed` parameter cannot name a source. The delivery fee and basket margin share must stay assumed. Each of the 14 components has a method: `formula`, `daily_amount` with a stated amount, or `not_estimated` with a null amount. Null is never read as zero. The sensitivity grid must contain the base revenue values. `comparison.yaml` names the Phase 4, 7, and 8 inputs and the three Phase 9 outputs. The retailer reference must reuse a simulated strategy. A sourced labor burden must name a retrieved dataset. The third-party payment must stay `customer_delivery_fee`, the assumed fee in `costs.yaml`.
 
 ## Data-source register
 

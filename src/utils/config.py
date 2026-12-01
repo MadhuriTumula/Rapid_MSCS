@@ -24,6 +24,7 @@ COSTS_FILE = "costs.yaml"
 LOGGING_FILE = "logging.yaml"
 SERVICE_FILE = "service.yaml"
 DISPATCH_FILE = "dispatch.yaml"
+COMPARISON_FILE = "comparison.yaml"
 
 SCENARIO_NAMES = ("low", "medium", "high")
 STRATEGY_IDS = ("store_anchored", "zone_based", "dynamic_repositioning")
@@ -348,6 +349,7 @@ class ProjectConfig:
     geography: "GeographyConfig"
     service: "ServiceConfig"
     dispatch: "DispatchConfig"
+    comparison: "ComparisonConfig"
 
 
 def load_yaml(path: Path) -> Any:
@@ -394,6 +396,7 @@ def load_project(project_root: Path | None = None) -> ProjectConfig:
         geography=_load_geography(load_yaml(config_dir / "geography.yaml"), root),
         service=_load_service(load_yaml(config_dir / SERVICE_FILE), root),
         dispatch=_load_dispatch(load_yaml(config_dir / DISPATCH_FILE), root),
+        comparison=_load_comparison(load_yaml(config_dir / COMPARISON_FILE), root, sources),
     )
 
 
@@ -421,6 +424,12 @@ def _load_service(raw: object, project_root: Path) -> object:
     from utils.service_config import parse_service
 
     return parse_service(raw, project_root)
+
+
+def _load_comparison(raw: object, project_root: Path, data_sources: DataSourcesConfig) -> object:
+    from utils.comparison_config import parse_comparison
+
+    return parse_comparison(raw, project_root, data_sources)
 
 
 def _load_dispatch(raw: object, project_root: Path) -> object:

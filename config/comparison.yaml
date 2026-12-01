@@ -1,0 +1,47 @@
+# Phase 9 strategy comparison.
+# The three simulated strategies are read from the Phase 7 and Phase 8 outputs.
+# The two reference rows are estimates under the assumptions below. They are
+# not measurements from a retailer or a delivery platform.
+data_class: assumed_input
+inputs:
+  simulation_summary: results/tables/simulation_summary.csv
+  strategy_performance: results/tables/strategy_performance.csv
+  strategy_cost_comparison: results/tables/strategy_cost_comparison.csv
+  break_even_analysis: results/tables/break_even_analysis.csv
+  coverage_summary: results/tables/coverage_summary.csv
+outputs:
+  final_strategy_comparison: results/tables/final_strategy_comparison.csv
+  strategy_comparison_charts: results/charts/strategy_comparison_charts.html
+  strategy_comparison_report: results/reports/strategy_comparison_report.md
+references:
+  retailer_operated:
+    reuse_strategy_id: store_anchored
+    labor_burden_multiplier: 1.4287
+    labor_burden_basis: sourced
+    labor_burden_source_id: bls_ecec
+    labor_burden_detail: >
+      Private-industry total compensation 46.89 USD per hour
+      (CMU2010000000000D) divided by wages and salaries 32.82
+      (CMU2020000000000D), second quarter 2026.
+    note: >
+      Service results are the store-anchored simulation, because a retailer
+      running its own drivers from its own stores is that operating pattern
+      in this model. The difference is the labor burden: employed pickers and
+      drivers are costed with the BLS ECEC benefits ratio instead of wages
+      only. This is not a measured operation of any retailer.
+  third_party_delivery:
+    volume_strategy_id: store_anchored
+    partner_payment: customer_delivery_fee
+    note: >
+      No public measurement of delivery time, SLA, utilization, or order
+      completion for a grocery platform in this study area was retrieved, so
+      those metrics are unavailable. The cost is a counterfactual on the
+      store-anchored order volume: the store still picks, and the assumed
+      customer delivery fee is paid to a partner instead of driver wages,
+      fuel, and vehicle costs. The fee is not a platform's published price
+      or commission.
+note: >
+  All five rows use the Phase 7 demand scenarios, the Phase 4 road network
+  and household assignment, and the configured delivery-time target. Coverage
+  is the share of synthetic households assigned to a store. It does not change
+  with the driver strategy.

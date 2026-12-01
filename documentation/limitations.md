@@ -22,6 +22,13 @@
 - The Fresh Market record remains potential. Dynamic repositioning records where a driver may move. It does not decide whether that move is worth its cost.
 - Shapely printed `invalid value encountered` while buffering the study polygon by 5 centimeters and while buffering road corridors. The written household points lie inside the study area, and the service-area polygons are valid and non-empty. Household coverage does not use those polygons.
 
+## Phase 9
+
+- The three simulated strategies are compared on identical orders. In medium demand their SLA attainment is 17.6 to 17.7 percent and cost per completed order is $14.33 to $14.64. The cost spread is the extra miles from pooling and repositioning. Service is close because picking, not driving, sets the wait.
+- Household coverage is 99.02 percent (12,093 of 12,213) for every row. It is the Phase 4 assignment, so it does not rank the driver strategies. Population coverage of the road corridor is a separate, lower figure.
+- The retailer-operated reference is not a retailer's operation. Its service numbers equal store-anchored because that simulation was reused. Loading wages with the ECEC ratio raises medium-demand cost per completed order from $14.33 to $20.09 and break-even from 223 to 315 completed orders a day.
+- Third-party delivery time, SLA, utilization, and completed orders are unavailable. No study-area platform measurement was retrieved, and none was invented. The cost, about $15.87 per completed order in medium demand, is a counterfactual: store labor plus the assumed $9.99 fee passed to a partner. The lower break-even, about 173 orders a day, appears only because driver pay leaves the retailer's cost and the fee cancels against assumed fee revenue.
+
 ## Phase 8
 
 - Costs are estimates from simulated activity in synthetic demand, priced with public benchmarks and labeled assumptions. They are not the internal cost structure of Walmart, Publix, Instacart, or any other company. Revenue is assumed and is not actual revenue. A public delivery fee is not an internal cost, and merchant commissions are left out of both revenue and cost.
