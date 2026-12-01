@@ -113,6 +113,21 @@ def test_invalid_location_and_extra_capacity_are_rejected() -> None:
         _driver(capacity_orders=2)
 
 
+def test_batch_is_one_trip_within_the_batch_limit() -> None:
+    driver = _driver(max_batch_orders=3).start_shift(9)
+    with pytest.raises(ProjectError, match="limited to 3"):
+        driver.assign_batch(("o1", "o2", "o3", "o4"), "store-a", 9)
+    with pytest.raises(ProjectError, match="twice"):
+        driver.assign_batch(("o1", "o1"), "store-a", 9)
+    working = driver.assign_batch(("o1", "o2", "o3"), "store-a", 9)
+    assert working.active_order_ids == ("o1", "o2", "o3")
+    with pytest.raises(ProjectError, match="two simultaneous"):
+        working.assign_order("o4", "store-a", 9)
+    assert Driver.from_dict(working.as_dict()) == working
+    with pytest.raises(ProjectError, match="limited to 1"):
+        _driver().start_shift(9).assign_batch(("o1", "o2"), "store-a", 9)
+
+
 def test_exercise_passes_for_each_strategy() -> None:
     anchored = _driver(driver_id="drv-store_anchored-01")
     pooled = _driver(

@@ -8,9 +8,9 @@ The authoritative requirements are in [PROJECT_SPECIFICATION.md](PROJECT_SPECIFI
 
 ## Current status
 
-Implemented phase: **5**.
+Implemented phase: **6**.
 
-Phase 1 defines the study polygon and classifies supermarkets. Phase 2 adds the driving network, 2024 block groups, and residential buildings. Phase 3 places synthetic households and draws low, medium, and high orders. Phase 4 assigns households on estimated driving time and writes coverage. Phase 5 builds delivery zones and the three driver strategies. Phases 6 through 13 are not started. Dispatch, discrete-event simulation, and the cost model remain later work.
+Phase 1 defines the study polygon and classifies supermarkets. Phase 2 adds the driving network, 2024 block groups, and residential buildings. Phase 3 places synthetic households and draws low, medium, and high orders. Phase 4 assigns households on estimated driving time and writes coverage. Phase 5 builds delivery zones and the three driver strategies. Phase 6 replays dispatch, routing, and batching for each strategy and scenario on network driving times. Phases 7 through 13 are not started. Discrete-event simulation and the cost model remain later work.
 
 ## Environment
 
@@ -25,7 +25,7 @@ python -m pip install -r requirements.txt
 python -m pip install -e . --no-deps --no-build-isolation
 ```
 
-Installed packages are pinned in [requirements.txt](requirements.txt). Phase 2 adds OSMnx and NetworkX. OR-Tools, SimPy, and Streamlit are still optional and are not installed.
+Installed packages are pinned in [requirements.txt](requirements.txt). Phase 2 adds OSMnx and NetworkX. Phase 6 adds SciPy, whose `milp` function runs the HiGHS solver. OR-Tools, SimPy, and Streamlit are still optional and are not installed.
 
 ## Commands
 
@@ -66,6 +66,14 @@ Run Phases 3, 4, and 5 in that order. Phase 3 rewrites the order file with blank
 .venv/bin/python -m gis.phase4
 .venv/bin/python -m simulation.phase5
 ```
+
+Run Phase 6 after Phase 5. It reads the driver roster, the Phase 4 assignment, and the driving graph, and runs 30 dispatch replays in about 20 seconds.
+
+```bash
+.venv/bin/python -m optimization.phase6
+```
+
+Phase 6 writes `dispatch_results.csv`, `driver_assignments.csv`, `delivery_routes.csv`, `batching_results.csv`, `dispatch_comparison.csv`, and `dispatch_solver_log.csv` under `results/tables/`, and `results/maps/dispatch_map.html`. These are simulated results from a deterministic replay.
 
 Logs are written to `logs/project.log` after `configure_logging()` is called. Phase 0 does not run a pipeline, so importing the configuration does not create a log entry.
 

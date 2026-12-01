@@ -113,6 +113,7 @@ def run_phase5(project_root: Path | None = None) -> dict[str, object]:
         driver_count=config.operations.driver_count,
         shift_start_hour=config.operations.shift_start_hour,
         shift_end_hour=config.operations.shift_end_hour,
+        max_batch_orders=config.operations.max_batch_orders,
     )
     checks = _exercise(drivers)
     _write_yaml(
@@ -125,6 +126,7 @@ def run_phase5(project_root: Path | None = None) -> dict[str, object]:
             "shift_start_hour": config.operations.shift_start_hour,
             "shift_end_hour": config.operations.shift_end_hour,
             "capacity_orders": config.operations.driver_capacity_orders,
+            "max_batch_orders": config.operations.max_batch_orders,
             "note": (
                 "Synthetic drivers for three alternative fleets. "
                 "They are not observed workers, and the fleets are not additive."

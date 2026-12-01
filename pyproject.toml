@@ -16,6 +16,7 @@ dependencies = [
     "numpy>=1.26",
     "osmnx>=2.0",
     "networkx>=3.2",
+    "scipy>=1.12",
 ]
 
 [project.optional-dependencies]
@@ -31,7 +32,7 @@ geo = [
     "folium>=0.16",
 ]
 optimize = ["ortools>=9.10"]
-simulate = ["simpy>=4.1", "scipy>=1.12"]
+simulate = ["simpy>=4.1"]
 viz = ["matplotlib>=3.8", "plotly>=5.20", "streamlit>=1.32"]
 
 [tool.setuptools.packages.find]

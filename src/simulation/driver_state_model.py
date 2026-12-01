@@ -54,6 +54,7 @@ class Driver:
     eligible_store_ids: tuple[str, ...]
     reposition_location_ids: tuple[str, ...]
     reposition_target_id: str | None = None
+    max_batch_orders: int = 1
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "active_order_ids", tuple(self.active_order_ids))
@@ -81,6 +82,13 @@ class Driver:
 
     def assign_order(self, order_id: str, store_id: str, hour: int) -> "Driver":
         """Accept one order. A second order, an off-shift driver, or a delivery in progress is rejected."""
+        return self.assign_batch((order_id,), store_id, hour)
+
+    def assign_batch(self, order_ids: tuple[str, ...], store_id: str, hour: int) -> "Driver":
+        """Accept one trip: one order, or a batch collected together at one store.
+
+        The trip is a single dispatch. Nothing more can be added until it ends.
+        """
         _require_hour(hour)
         _require_location(self.latitude, self.longitude, "driver")
         if self.state == "off_shift" or not self.shift_start_hour <= hour < self.shift_end_hour:
@@ -91,11 +99,16 @@ class Driver:
             raise ProjectError("A driver cannot receive two simultaneous deliveries")
         if self.state != "available":
             raise ProjectError(f"A driver cannot be assigned while {self.state.replace('_', ' ')}")
-        if not isinstance(order_id, str) or order_id.strip() == "":
+        orders = tuple(order_ids)
+        if not orders or any(not isinstance(item, str) or item.strip() == "" for item in orders):
             raise ProjectError("the order id is missing")
+        if len(set(orders)) != len(orders):
+            raise ProjectError("a batch cannot list the same order twice")
+        if len(orders) > self.max_batch_orders:
+            raise ProjectError(f"a batch is limited to {self.max_batch_orders} orders")
         if store_id not in self.eligible_store_ids:
             raise ProjectError("The order store is not eligible for this driver")
-        return replace(self, state="assigned", active_order_ids=(order_id,))
+        return replace(self, state="assigned", active_order_ids=orders)
 
     def mark_waiting(self) -> "Driver":
         if self.state != "assigned":
@@ -173,6 +186,7 @@ class Driver:
             "shift_start_hour": self.shift_start_hour,
             "shift_end_hour": self.shift_end_hour,
             "capacity_orders": self.capacity_orders,
+            "max_batch_orders": self.max_batch_orders,
             "active_order_ids": list(self.active_order_ids),
             "home_id": self.home_id,
             "home_latitude": self.home_latitude,
@@ -206,6 +220,7 @@ class Driver:
             eligible_store_ids=tuple(payload.get("eligible_store_ids") or ()),
             reposition_location_ids=tuple(payload.get("reposition_location_ids") or ()),
             reposition_target_id=payload.get("reposition_target_id"),
+            max_batch_orders=payload["max_batch_orders"],
         )
         rules = STRATEGY_RULES[driver.strategy_id]
         for key, expected in rules.items():
@@ -236,6 +251,13 @@ def exercise_driver(driver: Driver, customer: tuple[float, float]) -> list[dict[
         record("reject_off_shift_assignment")
         current = driver.start_shift(hour)
         record("start_shift")
+        oversized = tuple(f"batch-{index}" for index in range(driver.max_batch_orders + 1))
+        _expect_failure(lambda: current.assign_batch(oversized, store_id, hour), "limited")
+        record("reject_oversized_batch")
+        if driver.max_batch_orders > 1:
+            batch = current.assign_batch(oversized[:-1], store_id, hour)
+            _expect_failure(lambda: batch.assign_order("order-2", store_id, hour), "two simultaneous")
+            record("accept_one_batch_trip")
         current = current.assign_order("order-1", store_id, hour)
         record("assign_one_order")
         _expect_failure(lambda: current.assign_order("order-2", store_id, hour), "two simultaneous")
@@ -330,6 +352,8 @@ def _validate(driver: Driver) -> None:
         raise ProjectError(f"unknown driver state {driver.state}")
     if driver.capacity_orders != 1:
         raise ProjectError("A driver cannot receive two simultaneous deliveries")
+    if isinstance(driver.max_batch_orders, bool) or driver.max_batch_orders not in {1, 2, 3}:
+        raise ProjectError("max_batch_orders must be 1, 2, or 3")
     if not isinstance(driver.driver_id, str) or driver.driver_id.strip() == "":
         raise ProjectError("the driver id is missing")
     if not isinstance(driver.home_id, str) or driver.home_id.strip() == "":
@@ -352,8 +376,8 @@ def _validate(driver: Driver) -> None:
         raise ProjectError("this state cannot hold an order")
     if driver.state == "repositioning" and driver.active_order_ids:
         raise ProjectError("a repositioning driver cannot hold an order")
-    if driver.state in BUSY_STATES and len(driver.active_order_ids) != 1:
-        raise ProjectError("this state requires one active order")
+    if driver.state in BUSY_STATES and not 1 <= len(driver.active_order_ids) <= driver.max_batch_orders:
+        raise ProjectError("this state requires one trip of one to max_batch_orders orders")
     if driver.state == "repositioning":
         if driver.reposition_target_id not in driver.reposition_location_ids:
             raise ProjectError("the reposition target is not a candidate")

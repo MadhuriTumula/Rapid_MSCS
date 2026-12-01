@@ -26,6 +26,7 @@ driver_count: 8
 shift_start_hour: 8
 shift_end_hour: 21
 driver_capacity_orders: 1
+max_batch_orders: 3
 availability_rules:
   - A driver cannot receive two simultaneous deliveries.
   - A driver cannot be assigned while off shift.
@@ -56,8 +57,10 @@ note: >
   alternatives, not a combined staff of three times that count. Eight drivers
   let the store-anchored fleet place two drivers at each of the four selected
   stores. The shift is a local operating window, not an observed schedule.
-  Capacity is one order because a driver cannot carry two simultaneous
-  deliveries. Zones are a seeded k-means partition of synthetic households,
+  driver_capacity_orders is one dispatch at a time, so a driver never
+  receives a second delivery while a trip is under way. A dispatch may be a
+  batch of up to max_batch_orders orders from one store, collected together
+  and dropped off in sequence. Zones are a seeded k-means partition of synthetic households,
   dissolved to block groups. A store is eligible for a zone when it lies in
   that zone or the estimated drive to the zone anchor is within
   zone_store_max_minutes. These rules do not say which strategy performs better.

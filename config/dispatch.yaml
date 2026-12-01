@@ -1,0 +1,45 @@
+# Dispatch, routing, and batching settings for Phase 6.
+# Every value is a modeling assumption chosen before the run. The objective is
+# measured in minutes because no cost amount is sourced yet. Dollar costs are
+# Phase 8. A null value is rejected.
+data_class: assumed_input
+scenarios: [low, medium, high]
+epoch_minutes: 2
+delivery_target_minutes: 45
+max_lateness_minutes: 60
+dispatch_lookahead_minutes: 5
+batch_ready_window_minutes: 10
+batch_candidate_limit: 10
+objective:
+  lateness_weight: 2.0
+  unserved_penalty_minutes: 240
+  urgency_window_minutes: 15
+  store_workload_weight_minutes: 1.0
+  workload_balance_weight_minutes_per_busy_hour: 1.0
+  reposition_weight: 1.0
+repositioning:
+  horizon_minutes: 30
+  max_minutes: 10
+solver:
+  name: scipy_milp_highs
+  time_limit_seconds: 10
+  mip_rel_gap: 0
+map_scenario: medium
+note: >
+  Each dispatch round is a mixed-integer program over the drivers that are
+  available and on shift and the orders that are known and close to ready.
+  A driver takes at most one trip. A trip is one order or a same-store batch.
+  Order readiness is the order time plus its estimated pick time. Deadlines
+  are delivery_target_minutes after the order time. An order that cannot be
+  delivered within max_lateness_minutes after its deadline is unserved. The
+  rolling decision is solved exactly for each round. The sequence of rounds is
+  myopic and is not a proof of a day-long optimum. Travel times come from the
+  OSM driving network and are estimates.
+outputs:
+  dispatch_results: results/tables/dispatch_results.csv
+  driver_assignments: results/tables/driver_assignments.csv
+  delivery_routes: results/tables/delivery_routes.csv
+  batching_results: results/tables/batching_results.csv
+  dispatch_comparison: results/tables/dispatch_comparison.csv
+  solver_log: results/tables/dispatch_solver_log.csv
+  dispatch_map: results/maps/dispatch_map.html

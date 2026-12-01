@@ -23,6 +23,7 @@ SIMULATION_FILE = "simulation.yaml"
 COSTS_FILE = "costs.yaml"
 LOGGING_FILE = "logging.yaml"
 SERVICE_FILE = "service.yaml"
+DISPATCH_FILE = "dispatch.yaml"
 
 SCENARIO_NAMES = ("low", "medium", "high")
 STRATEGY_IDS = ("store_anchored", "zone_based", "dynamic_repositioning")
@@ -328,6 +329,7 @@ class OperationsConfig:
     shift_start_hour: int
     shift_end_hour: int
     driver_capacity_orders: int
+    max_batch_orders: int
     availability_rules: tuple[str, ...]
     driver_states: tuple[str, ...]
     zones: ZoneSettings
@@ -387,6 +389,7 @@ class ProjectConfig:
     logging: LoggingConfig
     geography: "GeographyConfig"
     service: "ServiceConfig"
+    dispatch: "DispatchConfig"
 
 
 def load_yaml(path: Path) -> Any:
@@ -432,6 +435,7 @@ def load_project(project_root: Path | None = None) -> ProjectConfig:
         logging=load_logging_config(root),
         geography=_load_geography(load_yaml(config_dir / "geography.yaml"), root),
         service=_load_service(load_yaml(config_dir / SERVICE_FILE), root),
+        dispatch=_load_dispatch(load_yaml(config_dir / DISPATCH_FILE), root),
     )
 
 
@@ -447,6 +451,13 @@ def _load_service(raw: object, project_root: Path) -> object:
     from utils.service_config import parse_service
 
     return parse_service(raw, project_root)
+
+
+def _load_dispatch(raw: object, project_root: Path) -> object:
+    """Load Phase 6 settings. Imported lazily so the parser can reuse this module."""
+    from utils.dispatch_config import parse_dispatch
+
+    return parse_dispatch(raw, project_root)
 
 
 def _existing_root(project_root: Path) -> Path:
@@ -888,6 +899,7 @@ def _parse_operations(raw: object, project_root: Path) -> OperationsConfig:
             "shift_start_hour",
             "shift_end_hour",
             "driver_capacity_orders",
+            "max_batch_orders",
             "availability_rules",
             "driver_states",
             "zones",
@@ -925,6 +937,12 @@ def _parse_operations(raw: object, project_root: Path) -> OperationsConfig:
         raise ConfigurationError(
             "driver_capacity_orders must be 1. A driver cannot receive two simultaneous deliveries."
         )
+    max_batch = _require_set(
+        _optional_positive_int(data["max_batch_orders"], "max_batch_orders"),
+        "max_batch_orders",
+    )
+    if max_batch > 3:
+        raise ConfigurationError("max_batch_orders must be 1, 2, or 3")
     return OperationsConfig(
         data_class=_data_class(
             data["data_class"], "operations.yaml", expected=DataClass.ASSUMED_INPUT
@@ -937,6 +955,7 @@ def _parse_operations(raw: object, project_root: Path) -> OperationsConfig:
         shift_start_hour=start,
         shift_end_hour=end,
         driver_capacity_orders=capacity,
+        max_batch_orders=max_batch,
         availability_rules=rules,
         driver_states=states,
         zones=_parse_zones(data["zones"]),

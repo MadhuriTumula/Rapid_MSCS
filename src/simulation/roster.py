@@ -27,6 +27,7 @@ def build_roster(
     driver_count: int,
     shift_start_hour: int,
     shift_end_hour: int,
+    max_batch_orders: int = 1,
 ) -> list[Driver]:
     """Create the three fleets from store and zone anchors."""
     if not stores:
@@ -39,10 +40,10 @@ def build_roster(
     reposition_ids = all_store_ids + tuple(item["zone_id"] for item in zone_rows)
     drivers: list[Driver] = []
     drivers.extend(
-        _anchored_fleet(store_rows, driver_count, shift_start_hour, shift_end_hour)
+        _anchored_fleet(store_rows, driver_count, shift_start_hour, shift_end_hour, max_batch_orders)
     )
     drivers.extend(
-        _zone_fleet(zone_rows, driver_count, shift_start_hour, shift_end_hour)
+        _zone_fleet(zone_rows, driver_count, shift_start_hour, shift_end_hour, max_batch_orders)
     )
     drivers.extend(
         _dynamic_fleet(
@@ -51,6 +52,7 @@ def build_roster(
             driver_count,
             shift_start_hour,
             shift_end_hour,
+            max_batch_orders,
         )
     )
     if len(drivers) != driver_count * len(STRATEGY_RULES):
@@ -58,7 +60,7 @@ def build_roster(
     return drivers
 
 
-def _anchored_fleet(stores, driver_count, start, end) -> list[Driver]:
+def _anchored_fleet(stores, driver_count, start, end, max_batch) -> list[Driver]:
     counts = even_split(driver_count, [item["store_id"] for item in stores])
     drivers = []
     number = 1
@@ -76,13 +78,14 @@ def _anchored_fleet(stores, driver_count, start, end) -> list[Driver]:
                     reposition=(),
                     start=start,
                     end=end,
+                    max_batch=max_batch,
                 )
             )
             number += 1
     return drivers
 
 
-def _zone_fleet(zones, driver_count, start, end) -> list[Driver]:
+def _zone_fleet(zones, driver_count, start, end, max_batch) -> list[Driver]:
     counts = even_split(driver_count, [item["zone_id"] for item in zones])
     drivers = []
     number = 1
@@ -101,13 +104,14 @@ def _zone_fleet(zones, driver_count, start, end) -> list[Driver]:
                     reposition=(),
                     start=start,
                     end=end,
+                    max_batch=max_batch,
                 )
             )
             number += 1
     return drivers
 
 
-def _dynamic_fleet(stores, reposition_ids, driver_count, start, end) -> list[Driver]:
+def _dynamic_fleet(stores, reposition_ids, driver_count, start, end, max_batch) -> list[Driver]:
     counts = even_split(driver_count, [item["store_id"] for item in stores])
     drivers = []
     number = 1
@@ -125,6 +129,7 @@ def _dynamic_fleet(stores, reposition_ids, driver_count, start, end) -> list[Dri
                     reposition=tuple(reposition_ids),
                     start=start,
                     end=end,
+                    max_batch=max_batch,
                 )
             )
             number += 1
@@ -143,6 +148,7 @@ def _driver(
     reposition: tuple[str, ...],
     start: int,
     end: int,
+    max_batch: int,
 ) -> Driver:
     return Driver(
         driver_id=f"drv-{strategy_id}-{number:02d}",
@@ -161,4 +167,5 @@ def _driver(
         eligible_store_ids=eligible,
         reposition_location_ids=reposition,
         reposition_target_id=None,
+        max_batch_orders=max_batch,
     )

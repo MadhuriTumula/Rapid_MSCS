@@ -82,6 +82,11 @@ def test_real_project_configuration_loads() -> None:
     assert config.operations.shift_start_hour == 8
     assert config.operations.shift_end_hour == 21
     assert config.operations.driver_capacity_orders == 1
+    assert config.operations.max_batch_orders == 3
+    assert config.dispatch.data_class is DataClass.ASSUMED_INPUT
+    assert config.dispatch.scenarios == ("low", "medium", "high")
+    assert config.dispatch.epoch_minutes == 2
+    assert config.dispatch.solver.name == "scipy_milp_highs"
     assert config.operations.zones.zone_count == 2
     assert config.simulation.horizon_hours is None
     assert config.simulation.traffic_multiplier is None
@@ -182,6 +187,24 @@ def test_driver_capacity_stays_at_one_order(project_copy: Path) -> None:
 
     _rewrite(project_copy, "operations.yaml", extra)
     with pytest.raises(ConfigurationError, match="simultaneous"):
+        load_project(project_copy)
+
+
+def test_batch_size_is_limited_to_three_orders(project_copy: Path) -> None:
+    def oversize(loaded: dict) -> None:
+        loaded["max_batch_orders"] = 4
+
+    _rewrite(project_copy, "operations.yaml", oversize)
+    with pytest.raises(ConfigurationError, match="max_batch_orders"):
+        load_project(project_copy)
+
+
+def test_dispatch_output_names_are_fixed(project_copy: Path) -> None:
+    def rename(loaded: dict) -> None:
+        loaded["outputs"]["dispatch_results"] = "results/tables/other.csv"
+
+    _rewrite(project_copy, "dispatch.yaml", rename)
+    with pytest.raises(ConfigurationError):
         load_project(project_copy)
 
 

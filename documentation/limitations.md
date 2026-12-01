@@ -22,6 +22,17 @@
 - The Fresh Market record remains potential. Dynamic repositioning records where a driver may move. It does not decide whether that move is worth its cost.
 - Shapely printed `invalid value encountered` while buffering the study polygon by 5 centimeters and while buffering road corridors. The written household points lie inside the study area, and the service-area polygons are valid and non-empty. Household coverage does not use those polygons.
 
+## Phase 6
+
+- The dispatch replay is deterministic. Readiness is order time plus pick time, with no picker queue, staging limit, or random delay. Travel is the free-flow network estimate, because the traffic multiplier is unset. These results are simulated results of a replay. They are not the Phase 7 discrete-event simulation.
+- Each round is solved to optimality by HiGHS: 5,376 of 5,376 rounds, at most 853 variables and 0.025 seconds per round. On single-order rounds the Hungarian check matched the MILP objective exactly. The day is a sequence of rounds that do not see future orders, so the day is not optimal. In high demand, the single-order MILP delivered 959 orders for the store-anchored fleet against 969 for the greedy baseline, while it delivered more than greedy for the other two fleets.
+- Per scenario, 18, 45, and 100 orders fall outside driver shifts. Another 3, 5, and 18 have no store assignment from Phase 4. Another 4, 9, and 13 are at a node with no directed path back to any store. They are reported as unserved with those reasons and are not dispatched.
+- Batching did not always help. In low demand, the batched MILP delivered 209 orders for the store-anchored fleet against 210 for single-order MILP. In high demand, it raised store-anchored deliveries from 959 to 1,071 and the on-time share of dispatchable orders from 0.55 to 0.87.
+- Repositioning was close to neutral against the same fleet without it. In high demand, deliveries were 1,072 and 1,071, and the objective total was 37,462 and 37,590 minutes. Its demand estimate is the configured rate, not observed demand.
+- Zone drivers serve only customers in their own zone. Every selected store is eligible for both zones, so the zone rule restricts customers, not stores.
+- The objective weights are planning assumptions in minutes. Dollar cost is not computed. It needs the Phase 8 cost model and sourced wage and fuel inputs.
+- `dispatch_map.html` draws road-node paths for the medium scenario only, one layer per strategy, to keep the file usable.
+
 ## Phase 1
 
 These notes are the Phase 1 record. Road, census, and building files were downloaded in Phase 2, and travel times are calculated in Phase 4.

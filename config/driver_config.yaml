@@ -5,6 +5,7 @@ driver_count_per_strategy: 8
 shift_start_hour: 8
 shift_end_hour: 21
 capacity_orders: 1
+max_batch_orders: 3
 note: Synthetic drivers for three alternative fleets. They are not observed workers,
   and the fleets are not additive.
 drivers:
@@ -16,6 +17,7 @@ drivers:
   shift_start_hour: 8
   shift_end_hour: 21
   capacity_orders: 1
+  max_batch_orders: 3
   active_order_ids: []
   home_id: osm-node-5735187122
   home_latitude: 33.8455819
@@ -37,6 +39,7 @@ drivers:
   shift_start_hour: 8
   shift_end_hour: 21
   capacity_orders: 1
+  max_batch_orders: 3
   active_order_ids: []
   home_id: osm-node-5735187122
   home_latitude: 33.8455819
@@ -58,6 +61,7 @@ drivers:
   shift_start_hour: 8
   shift_end_hour: 21
   capacity_orders: 1
+  max_batch_orders: 3
   active_order_ids: []
   home_id: osm-node-5899746387
   home_latitude: 33.8408678
@@ -79,6 +83,7 @@ drivers:
   shift_start_hour: 8
   shift_end_hour: 21
   capacity_orders: 1
+  max_batch_orders: 3
   active_order_ids: []
   home_id: osm-node-5899746387
   home_latitude: 33.8408678
@@ -100,6 +105,7 @@ drivers:
   shift_start_hour: 8
   shift_end_hour: 21
   capacity_orders: 1
+  max_batch_orders: 3
   active_order_ids: []
   home_id: osm-node-9453819821
   home_latitude: 33.871177
@@ -121,6 +127,7 @@ drivers:
   shift_start_hour: 8
   shift_end_hour: 21
   capacity_orders: 1
+  max_batch_orders: 3
   active_order_ids: []
   home_id: osm-node-9453819821
   home_latitude: 33.871177
@@ -142,6 +149,7 @@ drivers:
   shift_start_hour: 8
   shift_end_hour: 21
   capacity_orders: 1
+  max_batch_orders: 3
   active_order_ids: []
   home_id: osm-way-775655481
   home_latitude: 33.8743845
@@ -163,6 +171,7 @@ drivers:
   shift_start_hour: 8
   shift_end_hour: 21
   capacity_orders: 1
+  max_batch_orders: 3
   active_order_ids: []
   home_id: osm-way-775655481
   home_latitude: 33.8743845
@@ -184,6 +193,7 @@ drivers:
   shift_start_hour: 8
   shift_end_hour: 21
   capacity_orders: 1
+  max_batch_orders: 3
   active_order_ids: []
   home_id: osm-node-5899746387
   home_latitude: 33.8408678
@@ -208,6 +218,7 @@ drivers:
   shift_start_hour: 8
   shift_end_hour: 21
   capacity_orders: 1
+  max_batch_orders: 3
   active_order_ids: []
   home_id: osm-node-5899746387
   home_latitude: 33.8408678
@@ -232,6 +243,7 @@ drivers:
   shift_start_hour: 8
   shift_end_hour: 21
   capacity_orders: 1
+  max_batch_orders: 3
   active_order_ids: []
   home_id: osm-node-5899746387
   home_latitude: 33.8408678
@@ -256,6 +268,7 @@ drivers:
   shift_start_hour: 8
   shift_end_hour: 21
   capacity_orders: 1
+  max_batch_orders: 3
   active_order_ids: []
   home_id: osm-node-5899746387
   home_latitude: 33.8408678
@@ -280,6 +293,7 @@ drivers:
   shift_start_hour: 8
   shift_end_hour: 21
   capacity_orders: 1
+  max_batch_orders: 3
   active_order_ids: []
   home_id: osm-node-9453819821
   home_latitude: 33.871177
@@ -304,6 +318,7 @@ drivers:
   shift_start_hour: 8
   shift_end_hour: 21
   capacity_orders: 1
+  max_batch_orders: 3
   active_order_ids: []
   home_id: osm-node-9453819821
   home_latitude: 33.871177
@@ -328,6 +343,7 @@ drivers:
   shift_start_hour: 8
   shift_end_hour: 21
   capacity_orders: 1
+  max_batch_orders: 3
   active_order_ids: []
   home_id: osm-node-9453819821
   home_latitude: 33.871177
@@ -352,6 +368,7 @@ drivers:
   shift_start_hour: 8
   shift_end_hour: 21
   capacity_orders: 1
+  max_batch_orders: 3
   active_order_ids: []
   home_id: osm-node-9453819821
   home_latitude: 33.871177
@@ -376,6 +393,7 @@ drivers:
   shift_start_hour: 8
   shift_end_hour: 21
   capacity_orders: 1
+  max_batch_orders: 3
   active_order_ids: []
   home_id: osm-node-5735187122
   home_latitude: 33.8455819
@@ -406,6 +424,7 @@ drivers:
   shift_start_hour: 8
   shift_end_hour: 21
   capacity_orders: 1
+  max_batch_orders: 3
   active_order_ids: []
   home_id: osm-node-5735187122
   home_latitude: 33.8455819
@@ -436,6 +455,7 @@ drivers:
   shift_start_hour: 8
   shift_end_hour: 21
   capacity_orders: 1
+  max_batch_orders: 3
   active_order_ids: []
   home_id: osm-node-5899746387
   home_latitude: 33.8408678
@@ -466,6 +486,7 @@ drivers:
   shift_start_hour: 8
   shift_end_hour: 21
   capacity_orders: 1
+  max_batch_orders: 3
   active_order_ids: []
   home_id: osm-node-5899746387
   home_latitude: 33.8408678
@@ -496,6 +517,7 @@ drivers:
   shift_start_hour: 8
   shift_end_hour: 21
   capacity_orders: 1
+  max_batch_orders: 3
   active_order_ids: []
   home_id: osm-node-9453819821
   home_latitude: 33.871177
@@ -526,6 +548,7 @@ drivers:
   shift_start_hour: 8
   shift_end_hour: 21
   capacity_orders: 1
+  max_batch_orders: 3
   active_order_ids: []
   home_id: osm-node-9453819821
   home_latitude: 33.871177
@@ -556,6 +579,7 @@ drivers:
   shift_start_hour: 8
   shift_end_hour: 21
   capacity_orders: 1
+  max_batch_orders: 3
   active_order_ids: []
   home_id: osm-way-775655481
   home_latitude: 33.8743845
@@ -586,6 +610,7 @@ drivers:
   shift_start_hour: 8
   shift_end_hour: 21
   capacity_orders: 1
+  max_batch_orders: 3
   active_order_ids: []
   home_id: osm-way-775655481
   home_latitude: 33.8743845

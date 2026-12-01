@@ -24,4 +24,21 @@ Phase 4 snaps each household to the nearest driving node within 250 meters and r
 
 Phase 5 clusters household coordinates with seeded k-means, gives each block group the majority cluster, and dissolves those block groups inside the study polygon into two zones. Drivers are synthetic records with one home, one zone, a shift, and a strategy. Store-anchored drivers return to their store. Zone drivers may use the zone's eligible stores and stay at the customer. Dynamic drivers may reposition while idle and are unavailable during that move. The phase checks those transitions. It does not dispatch a day of orders.
 
-Dispatch optimization, discrete-event simulation, and the cost model remain later phases.
+Phase 6 replays one operating day for each scenario, strategy, and dispatch method on all-pairs Dijkstra times over the driving graph. The clock advances in 2-minute rounds. An order becomes ready at its order time plus the Phase 3 pick time. Its deadline is 45 minutes after the order, and it may be delivered up to 60 minutes after that deadline. Later than that, it is unserved. Each round sees the drivers that are on shift and available, and the pending orders that a driver could collect with at most 5 minutes of waiting at the store.
+
+The per-round model, following Section 8.2 of the specification:
+
+- Parameters: road-network minutes between nodes, order ready time, deadline, and latest time, driver location, shift end, eligible stores, zone, minutes already worked, store backlog, and the weights in `config/dispatch.yaml`.
+- Variables: `x[d,b]` is 1 when driver `d` takes trip `b`. A trip is one order, or two or three orders from one store whose ready times are within 10 minutes. `y[o]` in [0, 1] is 1 when order `o` waits for a later round.
+- Objective, in minutes: minimize the sum of `c[d,b]·x[d,b]` and `p[o]·y[o]`. `c[d,b]` is the driver's minutes from now to the end of the trip, plus 2 times the minutes past each deadline, plus 1 minute per hour the driver has already worked. `p[o]` is 240 minutes, plus 1 minute per order waiting at the store, plus the lateness that one more round would add. As the order's slack before its latest time falls from 15 minutes to zero, up to another 240 minutes is added.
+- Constraints: each driver takes at most one trip. Each order is on exactly one chosen trip or waits. `x[d,b]` exists only when the driver may serve the store under its strategy, a zone driver's customers are in its zone, every leg has a directed path, every drop meets the latest time, the trip ends by shift end, and a driver who stays at the last customer can still reach an eligible store.
+- Solver: HiGHS through `scipy.optimize.milp`, with a 10 second limit and a zero relative gap. Every round records its status, objective, solve time, variables, and constraints. On single-order rounds, `scipy.optimize.linear_sum_assignment` solves the same round as an assignment problem, and the two objectives are compared.
+- Outputs: chosen trips, drop sequence, pickup and drop times, and order status.
+
+Drop order inside a trip is chosen by enumerating every sequence, at most six. The trip cost is route minutes plus the lateness term, with the return leg for store-anchored drivers. The greedy baseline takes orders by earliest deadline and gives each one to the free driver who drops it soonest.
+
+Dynamic repositioning moves an idle driver toward a store or zone anchor when the expected saving exceeds the travel time of the move. Expected orders per store over the next 30 minutes come from the configured order rate, the households assigned to the store, and the hourly weights. The chance that a store receives more orders than its idle drivers is a Poisson tail. A position's value is that chance times the drive to each eligible store. A move is limited to 10 minutes.
+
+Every run is checked independently from the travel-time table: shift bounds, non-overlapping trips, location continuity, batch size and store, eligibility, readiness before pickup, network-consistent times, the latest time, and the final status of every order. A run with any violation stops the phase. One run is repeated, and its trips must match. Each round is solved exactly for its own model. The day is a sequence of myopic rounds, so the day as a whole is not proven optimal.
+
+Discrete-event simulation and the cost model remain later phases.
