@@ -12,7 +12,7 @@ The repository root is the project root. Shared code is in `src/utils`.
 | `utils.config` | Load and validate the YAML configuration |
 | `utils.logging` | Write `logs/project.log` and a console handler without duplicating handlers |
 
-`IMPLEMENTED_PHASE` in `utils/__init__.py` is 12.
+`IMPLEMENTED_PHASE` in `utils/__init__.py` is 13.
 
 Phase 3 lives in `demand`. `demand.households` places points, `demand.orders` draws the three scenarios, and `demand.phase3` writes the tables, GeoJSON, map, and hourly chart. Phase 4 lives in `gis` and `optimization.assignment`. `gis.network_times` snaps coordinates and runs Dijkstra. `gis.isochrones` buffers reachable edges. `gis.phase4` writes the matrix, assignment, coverage, and service map. Phase 5 lives in `simulation` and `gis.zones`. `simulation.driver_state_model` is the state machine. `simulation.phase5` writes zones, the roster, and the strategy checks. Generated driver YAML under `config/` is an output of Phase 5. `load_project()` does not read it.
 
@@ -48,6 +48,12 @@ Phase 12 lives in `evaluation.review` and `evaluation.phase12`. The review check
 
 ```bash
 .venv/bin/python -m evaluation.phase12
+```
+
+Phase 13 lives in `evaluation.phase13`. It reads the saved comparison, demand, performance, sensitivity, and staffing tables and writes `results/reports/research_report.md` and `results/reports/presentation.html`. The slides embed the existing store map and charts. The module does not rerun an experiment.
+
+```bash
+.venv/bin/python -m evaluation.phase13
 ```
 
 Phase 8 lives in `economics`. `economics.cost_model` holds one documented formula per cost component and prices one `simulation_summary` row as `RunCost`, which keeps each component's amount and the part that varies with volume. `economics.phase8` reads the Phase 7 summary, prices every run, and writes the breakdown, the strategy comparison, and the break-even grid. `economics.financial_report` writes the HTML summary. For Phase 8, `NodeTimes.from_graph` also sums OSM edge `length` along each fastest path, and `simulation.fulfillment` adds the miles of every leg to the driver record. Existing Phase 7 values and events did not change.

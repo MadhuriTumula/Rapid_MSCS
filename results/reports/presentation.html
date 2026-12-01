@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rapid grocery delivery, capstone presentation</title>
+<style>
+body { margin: 0; font-family: Georgia, serif; color: #1c1c1c; background: #f7f4ef; }
+.slide { min-height: 100vh; padding: 48px 64px; box-sizing: border-box; border-bottom: 1px solid #ddd; }
+h1, h2 { font-family: Arial, sans-serif; margin-top: 0; }
+iframe { width: 100%; height: 420px; border: 1px solid #ccc; background: white; }
+li { margin: 8px 0; }
+</style>
+</head>
+<body>
+
+<section class="slide">
+<h1>Rapid grocery delivery from existing stores</h1>
+<p>A seeded GIS, dispatch, and simulation study of the Buckhead neighborhoods. Not a retailer partnership and not observed operations.</p>
+</section>
+<section class="slide">
+<h2>Research problem</h2>
+<p>How should orders be assigned to existing supermarkets and to delivery partners when the same roads, the same orders, and the same service target are held fixed?</p>
+</section>
+<section class="slide">
+<h2>Motivation</h2>
+<p>United States grocery delivery can use stores that already exist. The open question is operational: coverage, dispatch, picking capacity, and cost under assumptions that stay explicit.</p>
+</section>
+<section class="slide">
+<h2>Objectives</h2>
+<ul>
+<li>Measure road-network coverage of the selected stores.</li>
+<li>Generate reproducible synthetic demand.</li>
+<li>Compare store-anchored, zone-based, and dynamic drivers.</li>
+<li>Simulate picking and price the activity with public benchmarks.</li>
+</ul>
+</section>
+<section class="slide">
+<h2>Study area</h2>
+<p>Union of North Buckhead, Buckhead Forest, Buckhead Heights, and Buckhead Village. Stored in EPSG:4326. The map is the project's store-location map.</p>
+<iframe src="../maps/store_locations_map.html" title="Study area and stores"></iframe>
+</section>
+<section class="slide">
+<h2>Data sources</h2>
+<ul>
+<li>OpenStreetMap roads, buildings, and supermarkets.</li>
+<li>City of Atlanta neighborhoods.</li>
+<li>2024 ACS 5-year tables and TIGER/Line block groups.</li>
+<li>BLS wages and compensation, EIA gasoline, AAA 2026 driving costs.</li>
+</ul>
+<p>Register: documentation/data_sources.csv. Accessed 2026-11-30.</p>
+</section>
+<section class="slide">
+<h2>Technical architecture</h2>
+<p>Configuration in YAML. Phases write tables under results/tables. Phase 6 solves each round with SciPy and HiGHS. Phase 7 simulates with SimPy. Phases 8 through 10 price and compare those outputs. The dashboard only reads files.</p>
+</section>
+<section class="slide">
+<h2>GIS analysis</h2>
+<p>Dijkstra time on the directed driving graph. No straight-line substitute. 12,093 of 12,213 synthetic households are assigned. The farthest reachable node is 8.11 minutes, so the 10- to 30-minute corridors match.</p>
+</section>
+<section class="slide">
+<h2>Optimization</h2>
+<p>Every 2 minutes: one trip per driver, batches of at most 3 orders from one store, objective in minutes of route time, lateness, deferral, workload, and balance. Each round is solved at a zero gap. The day is myopic.</p>
+</section>
+<section class="slide">
+<h2>Simulation design</h2>
+<p>Order process from arrival through delivery. Two pickers per store and 10 staging slots in the baseline. Ten replications. Common random numbers across strategies. Travel is free-flow.</p>
+</section>
+<section class="slide">
+<h2>Key results</h2>
+<p>Medium demand, store-anchored: 17.6% of received orders within 45 minutes, mean cost $14.33 per completed order. Picker utilization rises from 38.1% at low demand to 96.3% at high demand.</p>
+<iframe src="../charts/simulation_sla_share_chart.html" title="SLA share chart"></iframe>
+</section>
+<section class="slide">
+<h2>Strategy comparison</h2>
+<p>The three simulated strategies stay within $0.31 per completed order at medium demand. Service is nearly the same. Third-party service metrics are unavailable. The chart is the Phase 9 figure.</p>
+<iframe src="../charts/strategy_comparison_charts.html" title="Strategy comparison chart"></iframe>
+</section>
+<section class="slide">
+<h2>Cost analysis</h2>
+<p>Labor dominates. Fuel is a small share. The staffing search reports 6 pickers and 4 drivers at 82.1% SLA and $13.62 per completed order for store-anchored drivers. Twelve drivers cost more for a small SLA gain. Revenue is assumed.</p>
+</section>
+<section class="slide">
+<h2>Limitations</h2>
+<ul>
+<li>Synthetic households and orders.</li>
+<li>Free-flow travel, not observed traffic.</li>
+<li>Myopic dispatch.</li>
+<li>Unestimated overhead, so totals are incomplete.</li>
+<li>References are not company measurements.</li>
+</ul>
+</section>
+<section class="slide">
+<h2>Conclusion</h2>
+<p>The stores cover the synthetic households. With two pickers per store, the 45-minute target fails once demand leaves the low scenario. Driver strategy is a small cost and mileage choice. Picker capacity is the binding computer-science and operations result in this seeded experiment.</p>
+</section>
+
+</body>
+</html>

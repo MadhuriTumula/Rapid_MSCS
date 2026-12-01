@@ -22,6 +22,11 @@
 - The Fresh Market record remains potential. Dynamic repositioning records where a driver may move. It does not decide whether that move is worth its cost.
 - Shapely printed `invalid value encountered` while buffering the study polygon by 5 centimeters and while buffering road corridors. The written household points lie inside the study area, and the service-area polygons are valid and non-empty. Household coverage does not use those polygons.
 
+## Phase 13
+
+- The report and the slides repeat figures from the saved tables. They are not a new experiment.
+- The literature section cites the methods and public sources actually used. It is not a systematic review of platform operations.
+
 ## Phase 12
 
 - The review regenerates orders and reprices the saved simulation. It does not solve the dispatch rounds or the discrete-event simulation again.

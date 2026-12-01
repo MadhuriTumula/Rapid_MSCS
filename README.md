@@ -8,9 +8,9 @@ The authoritative requirements are in [PROJECT_SPECIFICATION.md](PROJECT_SPECIFI
 
 ## Current status
 
-Implemented phase: **12**.
+Implemented phase: **13**.
 
-Phase 1 defines the study polygon and classifies supermarkets. Phase 2 adds the driving network, 2024 block groups, and residential buildings. Phase 3 places synthetic households and draws low, medium, and high orders. Phase 4 assigns households on estimated driving time and writes coverage. Phase 5 builds delivery zones and the three driver strategies. Phase 6 replays dispatch, routing, and batching for each strategy and scenario on network driving times. Phase 7 simulates picking, packing, staging, dispatch, and delivery with SimPy over repeated seeded replications. Phase 8 prices the simulated activity with public wage, fuel, and vehicle benchmarks and labeled assumptions, and estimates contribution and break-even volume under assumed revenue. Phase 9 compares the three strategies on those shared results and adds retailer-operated and third-party reference rows. The references are labeled estimates, not company measurements. Phase 10 varies one operating parameter at a time and searches a staffing grid. Phase 11 is a local Streamlit dashboard that reads those saved outputs. Phase 12 reviews the saved pipeline, regenerates the synthetic orders, reprices the saved simulation, and runs the unit tests. Phase 13 is not started.
+Phase 1 defines the study polygon and classifies supermarkets. Phase 2 adds the driving network, 2024 block groups, and residential buildings. Phase 3 places synthetic households and draws low, medium, and high orders. Phase 4 assigns households on estimated driving time and writes coverage. Phase 5 builds delivery zones and the three driver strategies. Phase 6 replays dispatch, routing, and batching for each strategy and scenario on network driving times. Phase 7 simulates picking, packing, staging, dispatch, and delivery with SimPy over repeated seeded replications. Phase 8 prices the simulated activity with public wage, fuel, and vehicle benchmarks and labeled assumptions, and estimates contribution and break-even volume under assumed revenue. Phase 9 compares the three strategies on those shared results and adds retailer-operated and third-party reference rows. The references are labeled estimates, not company measurements. Phase 10 varies one operating parameter at a time and searches a staffing grid. Phase 11 is a local Streamlit dashboard that reads those saved outputs. Phase 12 reviews the saved pipeline, regenerates the synthetic orders, reprices the saved simulation, and runs the unit tests. Phase 13 writes the research report and the presentation from those saved tables.
 
 ## Environment
 
@@ -38,6 +38,7 @@ Run these from the repository root:
 .venv/bin/python -c "from utils.config import load_project; load_project()"
 .venv/bin/pytest
 .venv/bin/python -m evaluation.phase12
+.venv/bin/python -m evaluation.phase13
 ```
 
 `load_project()` reads `config/` and raises an error if a file is missing, empty, or contains an unknown key. A null configuration value means the value has not been set. It is not zero.
