@@ -379,6 +379,7 @@ def _scenario_orders(frame, scenario, household_nodes, household_zone, store_nod
             ready=ready,
             deadline=created + target,
             latest=created + target + max_late,
+            basket_value=float(row.basket_value),
         )
         if row.assignment_status != "assigned" or store_id not in store_nodes or household_node is None:
             order.status = "unserved"

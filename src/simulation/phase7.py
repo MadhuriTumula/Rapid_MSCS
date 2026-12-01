@@ -18,7 +18,6 @@ from scipy import stats
 
 from demand.orders import generate_orders, lognormal_mu_sigma
 from demand.randomness import seeded_generator
-from optimization.node_times import NodeTimes
 from optimization.phase6 import engine_settings_from, load_dispatch_inputs, orders_from_frame, read_order_frame
 from simulation.fulfillment import (
     BUSY_STATES,
@@ -67,6 +66,8 @@ PERFORMANCE_METRICS = (
     "batched_trips",
     "reposition_trips",
     "delivered_after_latest",
+    "driver_miles",
+    "miles_per_completed_order",
 )
 
 
@@ -88,7 +89,7 @@ def run_phase7(
     inputs = load_dispatch_inputs(config, phase="Phase 7")
     times = inputs.times
     if sim.traffic_multiplier is not None:
-        times = NodeTimes(times.node_ids, times.minutes * sim.traffic_multiplier, times.predecessors, times.coordinates)
+        times = times.scaled(sim.traffic_multiplier)
     phase3_orders = read_order_frame(config.demand.resolved_outputs(root)["orders_csv"])
     max_batch = config.operations.max_batch_orders
 
@@ -281,6 +282,7 @@ def _summary(output) -> dict:
     picker_busy = sum(row["picker_busy_minutes"] for row in store_rows)
     trips = output.trips
     driver_wait = sum(record.wait_minutes for record in output.drivers)
+    packing = sum(order.times["pack_completed"] - order.times["pack_started"] for order in staged)
     return {
         "run_id": spec.run_id,
         "scenario": spec.scenario,
@@ -327,6 +329,17 @@ def _summary(output) -> dict:
         "picker_capacity_minutes": round(capacity, 2),
         "picker_busy_minutes": round(picker_busy, 2),
         "picker_utilization_share": _ratio(picker_busy, capacity),
+        "picker_minutes_after_close": round(sum(row["picker_minutes_after_close"] for row in store_rows), 4),
+        "packing_minutes": round(packing, 4),
+        "driver_miles": round(sum(record.miles for record in output.drivers), 4),
+        "to_store_miles": round(sum(record.to_store_miles for record in output.drivers), 4),
+        "delivery_miles": round(sum(record.delivery_miles for record in output.drivers), 4),
+        "return_miles": round(sum(record.return_miles for record in output.drivers), 4),
+        "reposition_miles": round(sum(record.reposition_miles for record in output.drivers), 4),
+        "miles_per_completed_order": _ratio(sum(record.miles for record in output.drivers), len(delivered)),
+        "vehicles_used": sum(1 for record in output.drivers if record.started_at is not None),
+        "basket_value_received_usd": _basket_total(orders),
+        "basket_value_delivered_usd": _basket_total(delivered),
         "delivery_trips": trips,
         "batched_trips": output.batched_trips,
         "reposition_trips": output.reposition_trips,
@@ -377,6 +390,11 @@ def _driver_rows(output) -> list[dict]:
                 "utilization_share": _ratio(busy, on_shift),
                 "trips": record.trips,
                 "orders_delivered": record.orders,
+                "miles": round(record.miles, 4),
+                "to_store_miles": round(record.to_store_miles, 4),
+                "delivery_miles": round(record.delivery_miles, 4),
+                "return_miles": round(record.return_miles, 4),
+                "reposition_miles": round(record.reposition_miles, 4),
                 "orders_per_on_shift_hour": _ratio(record.orders, on_shift / 60.0),
                 "data_class": DATA_CLASS,
             }
@@ -541,6 +559,12 @@ def _write_charts(summary: pd.DataFrame, stores: pd.DataFrame, charts_dir: Path,
         )
         paths.append(path)
     return paths
+
+
+def _basket_total(orders) -> float:
+    if any(order.state.basket_value is None for order in orders):
+        raise ProjectError("every simulated order needs its synthetic basket value")
+    return round(sum(order.state.basket_value for order in orders), 2)
 
 
 def _ratio(numerator: float, denominator: float):

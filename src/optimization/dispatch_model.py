@@ -83,6 +83,7 @@ class OrderState:
     pickup_time: float | None = None
     delivered_time: float | None = None
     batch_size: int = 0
+    basket_value: float | None = None
 
 
 @dataclass

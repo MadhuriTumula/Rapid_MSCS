@@ -159,43 +159,108 @@ datasets:
     data_class: public_source
     intended_use: Study-area polygon reused by every later phase.
   - id: bls_oes_wages
-    dataset_name: Occupational Employment and Wage Statistics
+    dataset_name: Occupational Employment and Wage Statistics, May 2025 metropolitan estimates
     source_organization: U.S. Bureau of Labor Statistics
-    source_url: https://www.bls.gov/oes/
-    date_accessed: null
+    source_url: https://api.bls.gov/publicAPI/v2/timeseries/data/
+    date_accessed: "2026-11-30"
     geographic_coverage: >
-      United States. A Georgia or Atlanta metropolitan table will be selected
-      when the data are retrieved.
-    data_year: null
+      Atlanta-Sandy Springs-Roswell, GA Metropolitan Statistical Area (OEWS
+      area 0012060), all industries. One national series for comparison.
+    data_year: "2025"
     license_or_usage: >
-      U.S. Bureau of Labor Statistics data are U.S. government works. The
-      license was not re-verified by a download in Phase 0.
-    processing_performed: not_retrieved
+      U.S. Bureau of Labor Statistics data are U.S. government works in the
+      public domain.
+    processing_performed: >
+      Requested OEWS series through the BLS public API version 2 and saved
+      the JSON response as data/raw/costs/bls_oews_api.json. Series
+      OEUM001206000000053303303 (light truck drivers, SOC 53-3033, hourly
+      mean 24.28) and OEUM001206000000053706503 (stockers and order fillers,
+      SOC 53-7065, hourly mean 18.74) are entered in costs.yaml. Medians,
+      driver/sales workers (53-3031), hand packers (53-7064), and the
+      national 53-3033 mean were retrieved for comparison only. The
+      www.bls.gov table page refused the automated request (HTTP 403), so
+      the API was used.
     known_limitations: >
-      Published wages are area and occupation benchmarks, not retailer
-      payrolls. The delivery-driver occupational profile at
-      https://www.bls.gov/OOH/transportation-and-material-moving/delivery-truck-drivers-and-driver-sales-workers.htm
-      is a related reference and has not been retrieved. No wage is entered
-      in costs.yaml.
-    status: not_retrieved
+      Occupational wage benchmarks for all employers in the metropolitan
+      area, not payroll of any retailer or delivery platform. Wages exclude
+      benefits and payroll taxes. May 2025 wages are not adjusted to 2026.
+      App-based independent contractors are not covered by OEWS.
+    status: retrieved
     data_class: public_source
-    intended_use: Public wage benchmarks for picker and driver labor in Phase 8.
+    intended_use: Hourly wage for driver and picker labor in Phase 8.
   - id: eia_fuel_prices
-    dataset_name: Gasoline and diesel fuel prices
+    dataset_name: Weekly retail gasoline prices, Lower Atlantic (PADD 1C)
     source_organization: U.S. Energy Information Administration
-    source_url: https://www.eia.gov/petroleum/gasdiesel/
-    date_accessed: null
+    source_url: https://www.eia.gov/dnav/pet/pet_pri_gnd_dcus_r1z_w.htm
+    date_accessed: "2026-11-30"
     geographic_coverage: >
-      United States. A regional price series will be selected when the data
-      are retrieved.
-    data_year: null
+      Lower Atlantic (PADD 1C), which includes Georgia. EIA publishes no
+      Atlanta or Georgia weekly series.
+    data_year: "2026"
     license_or_usage: >
-      U.S. Energy Information Administration data are U.S. government works.
-      The license was not re-verified by a download in Phase 0.
-    processing_performed: not_retrieved
+      U.S. Energy Information Administration data are U.S. government works
+      in the public domain.
+    processing_performed: >
+      Saved the weekly table page as data/raw/costs/eia_gas_weekly.htm and
+      its spreadsheet as data/raw/costs/eia_gas_r1z.xls. Read the regular
+      gasoline row from the page. The week of 2026-11-23 price, 3.305 dollars
+      per gallon including taxes, is entered in costs.yaml. The five prior
+      weeks were 3.860, 3.832, 3.695, 3.609, and 3.436.
     known_limitations: >
-      A published fuel price is not a retailer's fuel contract. No price is
-      entered in Phase 0.
-    status: not_retrieved
+      A regional retail pump price for one week, not a fleet fuel contract.
+      The price fell about 14 percent over the six weeks shown, so one week
+      is a point estimate of a moving value.
+    status: retrieved
     data_class: public_source
-    intended_use: Public fuel-price benchmark for the delivery cost model.
+    intended_use: Fuel price for the Phase 8 delivery cost model.
+  - id: bls_ecec
+    dataset_name: Employer Costs for Employee Compensation, private industry
+    source_organization: U.S. Bureau of Labor Statistics
+    source_url: https://api.bls.gov/publicAPI/v2/timeseries/data/
+    date_accessed: "2026-11-30"
+    geographic_coverage: United States, private industry workers.
+    data_year: "2026"
+    license_or_usage: >
+      U.S. Bureau of Labor Statistics data are U.S. government works in the
+      public domain.
+    processing_performed: >
+      Requested ECEC series through the BLS public API version 2 and saved
+      the JSON response as data/raw/costs/bls_ecec_api.json. Second quarter
+      2026 total compensation was 46.89 dollars per hour worked
+      (CMU2010000000000D) and wages and salaries were 32.82
+      (CMU2020000000000D), a ratio of 1.4287. The ratio is recorded in
+      costs.yaml as an alternative labor-burden multiplier and is not applied
+      in the base case.
+    known_limitations: >
+      A national all-occupation average. The benefit share for lower-wage
+      drivers and stockers in Atlanta can differ.
+    status: retrieved
+    data_class: public_source
+    intended_use: Optional benefits and payroll-tax multiplier on Phase 8 wages.
+  - id: aaa_driving_costs
+    dataset_name: Your Driving Costs 2026 fact sheet
+    source_organization: AAA
+    source_url: https://newsroom.aaa.com/wp-content/uploads/2026/09/AAA_YDC-Fact-Sheet_2026.pdf
+    date_accessed: "2026-11-30"
+    geographic_coverage: United States national averages.
+    data_year: "2026"
+    license_or_usage: >
+      Published by AAA for public information. Figures are quoted with
+      attribution. The PDF is not redistributed by this project.
+    processing_performed: >
+      Saved the PDF as data/raw/costs/aaa_ydc_fact_sheet_2026.pdf and read
+      the category costs. Entered in costs.yaml are maintenance, repair, and
+      tires at 11.7 cents per mile, insurance at 2,098 dollars per year,
+      depreciation at 4,422 dollars per year, and license, registration, and
+      taxes at 802 dollars per year. Fuel economy of 24.0 miles per gallon is
+      derived from the fact sheet's fuel cost of 17.3 cents per mile at
+      4.152 dollars per gallon.
+    known_limitations: >
+      Averages over five top-selling models in each of seven categories,
+      owned new for five years and 75,000 miles under personal use. AAA's
+      methodology is proprietary. The insurance figure is a personal-use
+      policy and does not cover commercial delivery use. These are not costs
+      of any retailer's or platform's fleet.
+    status: retrieved
+    data_class: public_source
+    intended_use: Vehicle operating and ownership costs for Phase 8.

@@ -93,9 +93,11 @@ def test_real_project_configuration_loads() -> None:
     assert config.simulation.store_operations.pickers_per_store == 2
     assert config.simulation.dispatch_method == "milp_batch"
     assert config.simulation.traffic_multiplier is None
-    assert config.costs.sourcing_status == "not_sourced"
-    assert all(amount is None for _name, amount in config.costs.components)
-    assert config.costs.amount("fuel") is None
+    assert config.costs.value("gasoline_usd_per_gallon") == 3.305
+    assert config.costs.parameters["driver_hourly_wage_usd"].source_id == "bls_oes_wages"
+    assert config.costs.parameters["delivery_fee_usd_per_order"].basis == "assumed"
+    assert config.costs.component("order_staging").method == "not_estimated"
+    assert config.costs.component("order_staging").daily_amount_usd is None
     retrieved = {
         item.id: item for item in config.data_sources.datasets if item.status == "retrieved"
     }
@@ -106,7 +108,12 @@ def test_real_project_configuration_loads() -> None:
         "tiger_line_block_groups",
         "openstreetmap_drive_network",
         "openstreetmap_buildings",
+        "bls_oes_wages",
+        "eia_fuel_prices",
+        "bls_ecec",
+        "aaa_driving_costs",
     }
+    assert retrieved["bls_oes_wages"].data_year == "2025"
     assert retrieved["atlanta_neighborhoods"].date_accessed == "2026-11-30"
     assert retrieved["acs_5_year"].data_year == "2024"
     assert retrieved["tiger_line_block_groups"].data_year == "2024"
@@ -211,10 +218,10 @@ def test_dispatch_output_names_are_fixed(project_copy: Path) -> None:
         load_project(project_copy)
 
 
-def test_unsourced_cost_cannot_contain_an_amount(project_copy: Path) -> None:
-    def add_wage(loaded: dict) -> None:
-        loaded["components"]["driver_wages"] = 15
+def test_not_estimated_cost_cannot_contain_an_amount(project_copy: Path) -> None:
+    def add_amount(loaded: dict) -> None:
+        loaded["components"]["customer_support"]["daily_amount_usd"] = 15
 
-    _rewrite(project_copy, "costs.yaml", add_wage)
-    with pytest.raises(ConfigurationError, match="not_sourced"):
+    _rewrite(project_copy, "costs.yaml", add_amount)
+    with pytest.raises(ConfigurationError, match="daily_amount_usd must be null"):
         load_project(project_copy)

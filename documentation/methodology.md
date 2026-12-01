@@ -47,4 +47,13 @@ Queued orders whose estimated delivery would pass the latest time are dropped, a
 
 Strategy comparisons use common random numbers: within a replication, all three strategies see the same orders and durations. `strategy_performance.csv` reports the mean, a 95 percent t interval across replications, and the paired difference from the store-anchored strategy with its own interval.
 
-The cost model remains a later phase.
+Phase 8 prices each simulated day. Road miles come from the simulation: each leg's distance is the sum of OSM edge lengths along the same fastest path that gives its travel time. The components, with `p` the parameters in `config/costs.yaml`:
+
+- Picker labor: paid picker minutes are the picker shift capacity plus minutes finishing orders after close. Packing labor is the simulated packing minutes at the picker wage, because pickers pack. Picker wages are the rest, so the two do not double count.
+- Driver labor: paid driver minutes are on-shift minutes. Driver wages cover busy minutes, and paid idle time covers available minutes with no trip. Minutes after the scheduled shift end can carry an overtime multiplier.
+- Labor rate: the BLS wage times the labor burden multiplier, 1.0 in the base case.
+- Fuel: miles divided by miles per gallon, times the gasoline price. Maintenance: miles times the AAA rate.
+- Insurance, depreciation, and license and registration: vehicles in service times the AAA annual amount divided by 365.
+- Monthly cost: daily cost times operating days per month.
+
+Fixed cost is scheduled picker and driver time plus vehicle ownership. Variable cost is fuel, maintenance, and paid minutes after scheduled shifts. Assumed revenue per completed order is the delivery fee plus the basket margin share times the mean synthetic delivered basket. Contribution per order is that revenue less variable cost per completed order. Break-even completed orders per day is fixed cost divided by contribution per order, using replication means for the scenario and strategy. It is reported for every fee and margin share in the sensitivity grid. Comparison metrics have a 95 percent t interval across replications and a paired difference from store-anchored, as in Phase 7.

@@ -43,8 +43,8 @@ def times() -> NodeTimes:
     for node, (lat, lon) in coordinates.items():
         graph.add_node(node, y=lat, x=lon)
     for a, b, minutes in [("S1", "H1", 1), ("H1", "H2", 1), ("H2", "S2", 1), ("S1", "H3", 2)]:
-        graph.add_edge(a, b, travel_time_seconds=minutes * 60.0)
-        graph.add_edge(b, a, travel_time_seconds=minutes * 60.0)
+        graph.add_edge(a, b, travel_time_seconds=minutes * 60.0, length=minutes * 500.0)
+        graph.add_edge(b, a, travel_time_seconds=minutes * 60.0, length=minutes * 500.0)
     return NodeTimes.from_graph(graph)
 
 

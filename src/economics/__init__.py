@@ -1,4 +1,1 @@
-"""Operating-cost calculations for Phase 8.
-
-This package is not implemented. Phase 0 does not compute a cost.
-"""
+"""Phase 8 operating-cost and financial model built on Phase 7 simulation output."""

@@ -57,21 +57,6 @@ AVAILABILITY_RULES = (
     "A driver must not be treated as available while delivering.",
     "Store and driver capacity constraints must be respected.",
 )
-COST_COMPONENTS = (
-    "picker_wages",
-    "packing_labor",
-    "order_staging",
-    "store_operating_overhead",
-    "driver_wages",
-    "paid_idle_time",
-    "fuel",
-    "vehicle_maintenance",
-    "insurance",
-    "vehicle_depreciation_or_leasing",
-    "dispatch_technology",
-    "administrative_overhead",
-    "customer_support",
-)
 LOG_LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
 DATASET_FIELDS = {
     "id",
@@ -344,22 +329,6 @@ class OperationsConfig:
 
 
 @dataclass(frozen=True)
-class CostsConfig:
-    data_class: DataClass
-    currency: str
-    sourcing_status: str
-    components: tuple[tuple[str, float | None], ...]
-    note: str
-
-    def amount(self, name: str) -> float | None:
-        for key, value in self.components:
-            if key == name:
-                return value
-        known = ", ".join(key for key, _value in self.components)
-        raise ConfigurationError(f"Unknown cost component '{name}'. Known: {known}")
-
-
-@dataclass(frozen=True)
 class LoggingConfig:
     level: str
     file_name: str
@@ -374,7 +343,7 @@ class ProjectConfig:
     demand: DemandConfig
     operations: OperationsConfig
     simulation: "SimulationConfig"
-    costs: CostsConfig
+    costs: "CostsConfig"
     logging: LoggingConfig
     geography: "GeographyConfig"
     service: "ServiceConfig"
@@ -420,12 +389,18 @@ def load_project(project_root: Path | None = None) -> ProjectConfig:
         demand=_parse_demand(load_yaml(config_dir / DEMAND_FILE), root),
         operations=_parse_operations(load_yaml(config_dir / OPERATIONS_FILE), root),
         simulation=_load_simulation(load_yaml(config_dir / SIMULATION_FILE), root),
-        costs=_parse_costs(load_yaml(config_dir / COSTS_FILE)),
+        costs=_load_costs(load_yaml(config_dir / COSTS_FILE), root, sources),
         logging=load_logging_config(root),
         geography=_load_geography(load_yaml(config_dir / "geography.yaml"), root),
         service=_load_service(load_yaml(config_dir / SERVICE_FILE), root),
         dispatch=_load_dispatch(load_yaml(config_dir / DISPATCH_FILE), root),
     )
+
+
+def _load_costs(raw: object, project_root: Path, data_sources: DataSourcesConfig) -> object:
+    from utils.cost_config import parse_costs
+
+    return parse_costs(raw, project_root, data_sources)
 
 
 def _load_simulation(raw: object, project_root: Path) -> object:
@@ -1205,47 +1180,6 @@ def _parse_strategy(raw: object, index: int) -> StrategyConfig:
     )
 
 
-def _parse_costs(raw: object) -> CostsConfig:
-    data = _mapping(raw, "costs.yaml")
-    _exact_keys(
-        data,
-        {"data_class", "currency", "sourcing_status", "components", "note"},
-        "costs.yaml",
-    )
-    currency = _string(data["currency"], "currency")
-    if currency != "USD":
-        raise ConfigurationError("currency must be USD")
-    status = _choice(
-        data["sourcing_status"],
-        {"not_sourced", "sourced"},
-        "sourcing_status",
-    )
-    components_raw = _mapping(data["components"], "components")
-    _exact_keys(components_raw, set(COST_COMPONENTS), "components")
-    components = tuple(
-        (name, _optional_nonnegative(components_raw[name], f"components.{name}"))
-        for name in COST_COMPONENTS
-    )
-    sourced = [name for name, amount in components if amount is not None]
-    if status == "not_sourced" and sourced:
-        raise ConfigurationError(
-            "sourcing_status is not_sourced, so every component amount must be null"
-        )
-    if status == "sourced" and not sourced:
-        raise ConfigurationError(
-            "sourcing_status is sourced, so at least one component amount must be set"
-        )
-    return CostsConfig(
-        data_class=_data_class(
-            data["data_class"], "costs.yaml", expected=DataClass.ASSUMED_INPUT
-        ),
-        currency=currency,
-        sourcing_status=status,
-        components=components,
-        note=_string(data["note"], "costs.note"),
-    )
-
-
 def _parse_logging(raw: object) -> LoggingConfig:
     data = _mapping(raw, "logging.yaml")
     _exact_keys(data, {"version", "level", "file_name", "console"}, "logging.yaml")
@@ -1407,15 +1341,6 @@ def _optional_positive(value: object, where: str) -> float | None:
     if value is None:
         return None
     return _positive_number(value, where)
-
-
-def _optional_nonnegative(value: object, where: str) -> float | None:
-    if value is None:
-        return None
-    number = _number(value, where)
-    if number < 0:
-        raise ConfigurationError(f"{where} must be zero or positive")
-    return number
 
 
 def _number(value: object, where: str) -> float:

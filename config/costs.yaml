@@ -1,23 +1,234 @@
-# Cost categories from the specification. Every amount is null.
-# null is not zero and is not a retailer cost.
+# Phase 8 operating-cost and financial model.
+# Every parameter states whether it is sourced, derived from a source, or
+# assumed. A sourced value names a dataset in data_sources.yaml, the series or
+# table used, its reference period, and its geography. Prices are nominal U.S.
+# dollars of each source's reference period. No figure here is the internal
+# cost of Walmart, Publix, Instacart, or any other company.
 data_class: assumed_input
 currency: USD
-sourcing_status: not_sourced
+inputs:
+  simulation_summary: results/tables/simulation_summary.csv
+outputs:
+  cost_breakdown: results/tables/cost_breakdown.csv
+  strategy_cost_comparison: results/tables/strategy_cost_comparison.csv
+  break_even_analysis: results/tables/break_even_analysis.csv
+  financial_summary: results/reports/financial_summary.html
+parameters:
+  driver_hourly_wage_usd:
+    value: 24.28
+    unit: USD per paid hour
+    basis: sourced
+    source_id: bls_oes_wages
+    source_detail: Series OEUM001206000000053303303, light truck drivers (SOC 53-3033), hourly mean wage.
+    reference_period: May 2025
+    geography: Atlanta-Sandy Springs-Roswell, GA MSA
+    note: Wages only. The median for the same occupation is 21.61.
+  picker_hourly_wage_usd:
+    value: 18.74
+    unit: USD per paid hour
+    basis: sourced
+    source_id: bls_oes_wages
+    source_detail: Series OEUM001206000000053706503, stockers and order fillers (SOC 53-7065), hourly mean wage.
+    reference_period: May 2025
+    geography: Atlanta-Sandy Springs-Roswell, GA MSA
+    note: Pickers also pack in the simulation, so packing is paid at this wage. The median is 17.39.
+  labor_burden_multiplier:
+    value: 1.0
+    unit: multiplier on wages
+    basis: assumed
+    source_id: null
+    source_detail: null
+    reference_period: null
+    geography: null
+    note: >
+      Base case is wages only. Setting 1.4287 applies the BLS ECEC private
+      industry ratio of total compensation to wages, second quarter 2026
+      (dataset bls_ecec), to add benefits and payroll taxes.
+  overtime_pay_multiplier:
+    value: 1.0
+    unit: multiplier on wages for minutes after the scheduled shift
+    basis: assumed
+    source_id: null
+    source_detail: null
+    reference_period: null
+    geography: null
+    note: >
+      The federal overtime rule counts hours over 40 in a week, and one
+      simulated day does not show weekly hours. Set 1.5 to price every
+      after-shift minute at time and a half.
+  gasoline_usd_per_gallon:
+    value: 3.305
+    unit: USD per gallon
+    basis: sourced
+    source_id: eia_fuel_prices
+    source_detail: Regular gasoline weekly retail price, all formulations, including taxes.
+    reference_period: Week of 2026-11-23
+    geography: Lower Atlantic (PADD 1C)
+    note: EIA publishes no Atlanta series. The six weekly prices shown ranged from 3.305 to 3.860.
+  vehicle_fuel_economy_mpg:
+    value: 24.0
+    unit: miles per gallon
+    basis: derived_from_source
+    source_id: aaa_driving_costs
+    source_detail: Fuel cost of 17.3 cents per mile at 4.152 USD per gallon; 4.152 / 0.173 = 24.0.
+    reference_period: 2026 study, prices for the 12 months ending May 2026
+    geography: United States
+    note: Average of AAA's new-vehicle mix, including hybrids. City delivery driving can use more fuel.
+  maintenance_usd_per_mile:
+    value: 0.117
+    unit: USD per mile
+    basis: sourced
+    source_id: aaa_driving_costs
+    source_detail: Maintenance, repair, and tires, 11.7 cents per mile.
+    reference_period: 2026 study
+    geography: United States
+    note: Averaged over five years and 75,000 miles.
+  insurance_usd_per_vehicle_year:
+    value: 2098
+    unit: USD per vehicle per year
+    basis: sourced
+    source_id: aaa_driving_costs
+    source_detail: Full-coverage personal-use policy, 2,098 USD per year.
+    reference_period: 2026 study
+    geography: United States
+    note: Commercial delivery coverage is not included, so this likely understates insurance.
+  depreciation_usd_per_vehicle_year:
+    value: 4422
+    unit: USD per vehicle per year
+    basis: sourced
+    source_id: aaa_driving_costs
+    source_detail: Depreciation, 4,422 USD loss in value per year over five years and 75,000 miles.
+    reference_period: 2026 study
+    geography: United States
+    note: Stands in for depreciation or leasing of a dedicated vehicle.
+  license_registration_taxes_usd_per_vehicle_year:
+    value: 802
+    unit: USD per vehicle per year
+    basis: sourced
+    source_id: aaa_driving_costs
+    source_detail: License, registration, and taxes, 802 USD per year.
+    reference_period: 2026 study
+    geography: United States
+    note: National average. Finance cost (1,184 USD per year) is a financing choice and is left out.
+  vehicle_cost_days_per_year:
+    value: 365
+    unit: days per year
+    basis: assumed
+    source_id: null
+    source_detail: null
+    reference_period: null
+    geography: null
+    note: Annual vehicle ownership costs are spread over every calendar day a dedicated vehicle is held.
+  operating_days_per_month:
+    value: 30
+    unit: days per month
+    basis: assumed
+    source_id: null
+    source_detail: null
+    reference_period: null
+    geography: null
+    note: Every day is treated like the simulated weekday. Weekend and holiday demand are not modeled.
+  delivery_fee_usd_per_order:
+    value: 9.99
+    unit: USD per completed order
+    basis: assumed
+    source_id: null
+    source_detail: null
+    reference_period: null
+    geography: null
+    note: >
+      Assumed customer charge per completed order. It is not the published
+      fee of any retailer or platform, and it is revenue, not a cost.
+  basket_margin_share:
+    value: 0.25
+    unit: share of synthetic basket value
+    basis: assumed
+    source_id: null
+    source_detail: null
+    reference_period: null
+    geography: null
+    note: >
+      Assumed gross margin kept on the groceries in a completed order. It is
+      a round placeholder, not a retailer's margin, and it counts the whole
+      basket as incremental to the delivery service. Merchant commissions are
+      not included in revenue or cost.
 components:
-  picker_wages: null
-  packing_labor: null
-  order_staging: null
-  store_operating_overhead: null
-  driver_wages: null
-  paid_idle_time: null
-  fuel: null
-  vehicle_maintenance: null
-  insurance: null
-  vehicle_depreciation_or_leasing: null
-  dispatch_technology: null
-  administrative_overhead: null
-  customer_support: null
+  picker_wages:
+    category: store_fulfillment
+    method: formula
+    daily_amount_usd: null
+    note: Paid picker shift time and after-close minutes, less the minutes reported as packing labor.
+  packing_labor:
+    category: store_fulfillment
+    method: formula
+    daily_amount_usd: null
+    note: Simulated packing minutes at the picker wage. Pickers pack, so this is carved out of paid picker time.
+  order_staging:
+    category: store_fulfillment
+    method: not_estimated
+    daily_amount_usd: null
+    note: No public source for staging space or equipment cost was retrieved.
+  store_operating_overhead:
+    category: store_fulfillment
+    method: not_estimated
+    daily_amount_usd: null
+    note: No public source for store occupancy, utilities, or shrink attributable to delivery orders was retrieved.
+  driver_wages:
+    category: last_mile_delivery
+    method: formula
+    daily_amount_usd: null
+    note: Paid driver minutes spent traveling, waiting at the store, delivering, returning, or repositioning.
+  paid_idle_time:
+    category: last_mile_delivery
+    method: formula
+    daily_amount_usd: null
+    note: Paid driver minutes spent available with no trip.
+  fuel:
+    category: last_mile_delivery
+    method: formula
+    daily_amount_usd: null
+    note: Simulated road miles divided by fuel economy, times the gasoline price.
+  vehicle_maintenance:
+    category: last_mile_delivery
+    method: formula
+    daily_amount_usd: null
+    note: Simulated road miles times the maintenance, repair, and tire rate.
+  insurance:
+    category: last_mile_delivery
+    method: formula
+    daily_amount_usd: null
+    note: Vehicles in service times the annual premium over the days per year.
+  vehicle_depreciation_or_leasing:
+    category: last_mile_delivery
+    method: formula
+    daily_amount_usd: null
+    note: Vehicles in service times annual depreciation over the days per year.
+  dispatch_technology:
+    category: other_operating
+    method: not_estimated
+    daily_amount_usd: null
+    note: No public price for dispatch or routing software at this scale was retrieved.
+  administrative_overhead:
+    category: other_operating
+    method: not_estimated
+    daily_amount_usd: null
+    note: No public source for supervision or administration of a delivery program was retrieved.
+  customer_support:
+    category: other_operating
+    method: not_estimated
+    daily_amount_usd: null
+    note: No public source for support contacts per order or cost per contact was retrieved.
+  vehicle_license_registration_taxes:
+    category: other_operating
+    method: formula
+    daily_amount_usd: null
+    note: Vehicles in service times annual license, registration, and taxes over the days per year.
+sensitivity:
+  delivery_fee_usd_per_order: [0.0, 4.99, 9.99, 14.99]
+  basket_margin_share: [0.0, 0.10, 0.20, 0.25, 0.30]
 note: >
-  No wage, fuel, overhead, or revenue figure is entered. Phase 8 must attach
-  a public source and access date to every sourced amount, and must label
-  every remaining assumption. A public delivery fee is not an internal cost.
+  not_estimated components are left out of every total, and each total says
+  so. A component can be given an amount by setting method to daily_amount
+  and daily_amount_usd to a value, which is then reported as an assumption.
+  A public delivery fee is not an internal fulfillment cost, and assumed
+  revenue is not actual revenue.

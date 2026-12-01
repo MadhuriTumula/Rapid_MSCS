@@ -8,9 +8,9 @@ The authoritative requirements are in [PROJECT_SPECIFICATION.md](PROJECT_SPECIFI
 
 ## Current status
 
-Implemented phase: **7**.
+Implemented phase: **8**.
 
-Phase 1 defines the study polygon and classifies supermarkets. Phase 2 adds the driving network, 2024 block groups, and residential buildings. Phase 3 places synthetic households and draws low, medium, and high orders. Phase 4 assigns households on estimated driving time and writes coverage. Phase 5 builds delivery zones and the three driver strategies. Phase 6 replays dispatch, routing, and batching for each strategy and scenario on network driving times. Phase 7 simulates picking, packing, staging, dispatch, and delivery with SimPy over repeated seeded replications. Phases 8 through 13 are not started. The cost model remains later work.
+Phase 1 defines the study polygon and classifies supermarkets. Phase 2 adds the driving network, 2024 block groups, and residential buildings. Phase 3 places synthetic households and draws low, medium, and high orders. Phase 4 assigns households on estimated driving time and writes coverage. Phase 5 builds delivery zones and the three driver strategies. Phase 6 replays dispatch, routing, and batching for each strategy and scenario on network driving times. Phase 7 simulates picking, packing, staging, dispatch, and delivery with SimPy over repeated seeded replications. Phase 8 prices the simulated activity with public wage, fuel, and vehicle benchmarks and labeled assumptions, and estimates contribution and break-even volume under assumed revenue. Phases 9 through 13 are not started.
 
 ## Environment
 
@@ -82,7 +82,15 @@ Run Phase 7 after Phase 6. The default run covers the full day for all three sce
 .venv/bin/python -m simulation.phase7 --scenarios medium --replications 3 --start-hour 16 --horizon-hours 4
 ```
 
-Phase 7 writes `simulation_events.csv`, `simulation_summary.csv`, `driver_utilization.csv`, `store_workload.csv`, and `strategy_performance.csv` under `results/tables/`, and `simulation_*_chart.html` under `results/charts/`. The event log holds replication 1. The other tables cover every replication. These are simulation estimates, not operational measurements.
+Phase 7 writes `simulation_events.csv`, `simulation_summary.csv`, `driver_utilization.csv`, `store_workload.csv`, and `strategy_performance.csv` under `results/tables/`, and `simulation_*_chart.html` under `results/charts/`. The event log holds replication 1. The other tables cover every replication. These are simulation estimates, not operational measurements. The summary and driver tables include road miles along the fastest network paths, packing minutes, and synthetic basket value, which Phase 8 prices.
+
+Run Phase 8 after Phase 7. It reads `results/tables/simulation_summary.csv` and `config/costs.yaml` and finishes in about a second.
+
+```bash
+.venv/bin/python -m economics.phase8
+```
+
+Phase 8 writes `cost_breakdown.csv`, `strategy_cost_comparison.csv`, and `break_even_analysis.csv` under `results/tables/`, and `results/reports/financial_summary.html`. Every parameter in `config/costs.yaml` is marked sourced, derived from a source, or assumed. Change a value there and run Phase 8 again to recalculate every output. Costs are estimates, and revenue is assumed.
 
 Logs are written to `logs/project.log` after `configure_logging()` is called. Phase 0 does not run a pipeline, so importing the configuration does not create a log entry.
 
@@ -96,8 +104,8 @@ Raw downloads under `data/raw/` are not committed. Each raw subdirectory keeps a
 
 ## Research integrity
 
-The study polygon is the union of four official City of Atlanta neighborhoods whose names include Buckhead. It is not a geocoded place outline. `EPSG:4326` stores coordinates and `EPSG:32616` is the analysis CRS, checked against that polygon's centroid. Census FIPS codes `13`, `121`, and `13121` identify Georgia and Fulton County. The neighborhood service returned no FULLFIPS value. Demand rates, driver counts, and shift hours are documented assumptions in `config/demand.yaml`, `config/service.yaml`, and `config/operations.yaml`. Wages, fuel prices, the traffic multiplier, and other cost amounts remain unset.
+The study polygon is the union of four official City of Atlanta neighborhoods whose names include Buckhead. It is not a geocoded place outline. `EPSG:4326` stores coordinates and `EPSG:32616` is the analysis CRS, checked against that polygon's centroid. Census FIPS codes `13`, `121`, and `13121` identify Georgia and Fulton County. The neighborhood service returned no FULLFIPS value. Demand rates, driver counts, and shift hours are documented assumptions in `config/demand.yaml`, `config/service.yaml`, and `config/operations.yaml`. Wages are BLS May 2025 means for the Atlanta metropolitan area, gasoline is the EIA Lower Atlantic price for the week of 2026-11-23, and vehicle costs are AAA 2026 national averages. The delivery fee, basket margin share, and operating days per month are assumptions. Order staging, store overhead, dispatch technology, administrative overhead, and customer support have no amount and are excluded from totals. The traffic multiplier remains unset. No figure is a retailer's or platform's internal cost.
 
-The data-source register is [documentation/data_sources.csv](documentation/data_sources.csv). Neighborhoods, supermarket tags, the driving graph, building footprints, TIGER/Line block groups, and the 2024 ACS tables are retrieved. The generic OpenStreetMap row, BLS wages, and EIA fuel prices remain `not_retrieved`. The Environmental Protection Agency is mentioned in the specification as a possible later source, but no EPA dataset is listed until one is selected. Households and orders are synthetic and are not added to that public-source register.
+The data-source register is [documentation/data_sources.csv](documentation/data_sources.csv). Neighborhoods, supermarket tags, the driving graph, building footprints, TIGER/Line block groups, the 2024 ACS tables, BLS wages, BLS employer compensation costs, EIA gasoline prices, and the AAA driving-cost fact sheet are retrieved. The generic OpenStreetMap row remains `not_retrieved`. The Environmental Protection Agency is mentioned in the specification as a possible later source, but no EPA dataset is listed until one is selected. Households and orders are synthetic and are not added to that public-source register.
 
 Evidence labels used by the project are `public_source`, `derived`, `synthetic`, `assumed_input`, `estimated_value`, and `simulated_result`.

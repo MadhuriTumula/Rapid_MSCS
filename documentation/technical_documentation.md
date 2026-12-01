@@ -12,7 +12,7 @@ The repository root is the project root. Shared code is in `src/utils`.
 | `utils.config` | Load and validate the YAML configuration |
 | `utils.logging` | Write `logs/project.log` and a console handler without duplicating handlers |
 
-`IMPLEMENTED_PHASE` in `utils/__init__.py` is 5.
+`IMPLEMENTED_PHASE` in `utils/__init__.py` is 8.
 
 Phase 3 lives in `demand`. `demand.households` places points, `demand.orders` draws the three scenarios, and `demand.phase3` writes the tables, GeoJSON, map, and hourly chart. Phase 4 lives in `gis` and `optimization.assignment`. `gis.network_times` snaps coordinates and runs Dijkstra. `gis.isochrones` buffers reachable edges. `gis.phase4` writes the matrix, assignment, coverage, and service map. Phase 5 lives in `simulation` and `gis.zones`. `simulation.driver_state_model` is the state machine. `simulation.phase5` writes zones, the roster, and the strategy checks. Generated driver YAML under `config/` is an output of Phase 5. `load_project()` does not read it.
 
@@ -44,6 +44,12 @@ Phase 6 lives in `optimization`. `optimization.node_times` holds all-pairs Dijks
 
 Phase 7 lives in `simulation`. `simulation.fulfillment` holds the SimPy model and `check_simulation`, which rebuilds order sequences, driver transitions, and resource use from the event log. `simulation.phase7` builds each replication's orders and durations, runs the three strategies, writes the tables, and draws the charts with `visualization.charts`. The Streamlit dashboard remains later.
 
+Phase 8 lives in `economics`. `economics.cost_model` holds one documented formula per cost component and prices one `simulation_summary` row as `RunCost`, which keeps each component's amount and the part that varies with volume. `economics.phase8` reads the Phase 7 summary, prices every run, and writes the breakdown, the strategy comparison, and the break-even grid. `economics.financial_report` writes the HTML summary. For Phase 8, `NodeTimes.from_graph` also sums OSM edge `length` along each fastest path, and `simulation.fulfillment` adds the miles of every leg to the driver record. Existing Phase 7 values and events did not change.
+
+```bash
+.venv/bin/python -m economics.phase8
+```
+
 ## Configuration
 
 `load_project()` requires these files:
@@ -61,9 +67,9 @@ Phase 7 lives in `simulation`. `simulation.fulfillment` holds the SimPy model an
 
 `geography.yaml`, `service.yaml`, `dispatch.yaml`, and `logging.yaml` sit beside the original research files. Logging stores the log level and file name. Geography stores the network buffer, snap distance, and fallback speeds. Service stores the travel-time thresholds and the assignment share. Dispatch stores the round length, deadlines, batch window, objective weights, repositioning limits, solver settings, and the fixed output paths. `simulation.yaml` is parsed by `utils.simulation_config`. It holds the period, replications, scenarios, dispatch method, store operations, seed offsets, the number of replications kept in the event log, and the output paths. `traffic_multiplier` stays null, so travel is free-flow.
 
-The loader rejects a missing file, an empty file, a missing key, and an unknown key. It checks that FIPS codes join, that the three strategy ids and flags match the specification, and that a source marked `retrieved` has an access date. Neighborhoods, stores, roads, buildings, TIGER/Line, and ACS are retrieved. BLS wages and EIA fuel prices are still not retrieved.
+The loader rejects a missing file, an empty file, a missing key, and an unknown key. It checks that FIPS codes join, that the three strategy ids and flags match the specification, and that a source marked `retrieved` has an access date. Neighborhoods, stores, roads, buildings, TIGER/Line, ACS, BLS wages, BLS employer compensation costs, EIA gasoline prices, and the AAA fact sheet are retrieved.
 
-A null amount stays null. `CostsConfig.amount()` returns `None` for every component while `sourcing_status` is `not_sourced`.
+`costs.yaml` is parsed by `utils.cost_config`. Every parameter has a value, unit, basis, and note. A `sourced` or `derived_from_source` parameter must name a retrieved dataset and give its series, reference period, and geography. An `assumed` parameter cannot name a source. The delivery fee and basket margin share must stay assumed. Each of the 14 components has a method: `formula`, `daily_amount` with a stated amount, or `not_estimated` with a null amount. Null is never read as zero. The sensitivity grid must contain the base revenue values.
 
 ## Data-source register
 

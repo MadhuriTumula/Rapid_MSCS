@@ -22,6 +22,17 @@
 - The Fresh Market record remains potential. Dynamic repositioning records where a driver may move. It does not decide whether that move is worth its cost.
 - Shapely printed `invalid value encountered` while buffering the study polygon by 5 centimeters and while buffering road corridors. The written household points lie inside the study area, and the service-area polygons are valid and non-empty. Household coverage does not use those polygons.
 
+## Phase 8
+
+- Costs are estimates from simulated activity in synthetic demand, priced with public benchmarks and labeled assumptions. They are not the internal cost structure of Walmart, Publix, Instacart, or any other company. Revenue is assumed and is not actual revenue. A public delivery fee is not an internal cost, and merchant commissions are left out of both revenue and cost.
+- Totals exclude order staging, store overhead, dispatch technology, administrative overhead, and customer support, which have no retrieved source. Full operating cost is higher by those amounts.
+- Labor is 92 to 95 percent of estimated cost. Staffing is fixed at 2 pickers per store and 8 drivers per strategy, so daily cost moves little with demand, from about 4,729 to 4,907 USD. Cost per completed order is lowest in medium demand, about 14.33 to 14.64 USD, and rises in high demand to about 15.66 to 16.10 USD because picking capacity caps completions near 305 per day.
+- Wages are May 2025 Atlanta-area means for all employers, without benefits in the base case. Applying the BLS ECEC ratio of 1.4287 raises medium-demand daily cost from about 4,787 to 6,712 USD for store-anchored, and break-even from 223 to 315 completed orders per day.
+- Vehicle costs are AAA national averages for new personal-use cars. Personal-use insurance excludes commercial delivery coverage. Gasoline is one week of a regional price. Moving to the highest of the six recent weekly prices, 3.860 USD, changes break-even by less than one order per day.
+- Break-even keeps the configured staffing and the simulated variable cost per order. In low demand the base-case break-even, about 281 to 285 completed orders per day, is above the 220 simulated completions. A volume above the most completions simulated, about 335 per day, would need more pickers, which raises fixed cost.
+- The basket margin share counts the whole synthetic basket as incremental to delivery. Orders that would have been bought in store anyway would not add that margin. With no margin share and a 9.99 USD fee, contribution is about 9.1 to 9.6 USD per order and break-even is 485 to 510 completed orders per day, above any simulated volume.
+- Strategy cost differences come almost entirely from miles. Zone-based and dynamic repositioning drive about 34 and 80 percent more miles than store-anchored in medium demand, which adds about 47 and 111 USD per day. Cost per mile is lower for them only because the same fixed labor is spread over more miles.
+
 ## Phase 7
 
 - These are simulation estimates under assumed store operations. Two pickers per store, the pack time, pick-time spread, and 10 staging slots are not observed. Travel is free-flow because the traffic multiplier is unset.
@@ -41,7 +52,7 @@
 - Batching did not always help. In low demand, the batched MILP delivered 209 orders for the store-anchored fleet against 210 for single-order MILP. In high demand, it raised store-anchored deliveries from 959 to 1,071 and the on-time share of dispatchable orders from 0.55 to 0.87.
 - Repositioning was close to neutral against the same fleet without it. In high demand, deliveries were 1,072 and 1,071, and the objective total was 37,462 and 37,590 minutes. Its demand estimate is the configured rate, not observed demand.
 - Zone drivers serve only customers in their own zone. Every selected store is eligible for both zones, so the zone rule restricts customers, not stores.
-- The objective weights are planning assumptions in minutes. Dollar cost is not computed. It needs the Phase 8 cost model and sourced wage and fuel inputs.
+- The objective weights are planning assumptions in minutes. Phase 8 prices the Phase 7 simulation, not this replay.
 - `dispatch_map.html` draws road-node paths for the medium scenario only, one layer per strategy, to keep the file usable.
 
 ## Phase 1
@@ -56,7 +67,7 @@ These notes are the Phase 1 record. Road, census, and building files were downlo
 - At the time of Phase 1, road, census, and building datasets had not been downloaded. Phase 2 retrieved them.
 - At the time of Phase 1, the 2024 ACS 5-year release had not been checked. Phase 2 read the table-based summary files.
 - No EPA dataset is registered. The specification names the agency, and a dataset will be added only if a later phase selects one.
-- Cost amounts are empty. Nothing in `config/costs.yaml` is a retailer cost, a delivery fee, or a wage benchmark.
+- At the time of Phase 1, cost amounts were empty. Phase 8 added sourced wage, fuel, and vehicle benchmarks and labeled assumptions.
 - Dispatch, discrete-event simulation, and cost calculations remain later phases. Phase 4 travel times are speed estimates, not live traffic.
 
 ## Project-wide limits that already apply

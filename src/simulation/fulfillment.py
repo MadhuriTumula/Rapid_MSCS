@@ -136,6 +136,14 @@ class DriverRecord:
     orders: int = 0
     wait_minutes: float = 0.0
     reposition_minutes: float = 0.0
+    to_store_miles: float = 0.0
+    delivery_miles: float = 0.0
+    return_miles: float = 0.0
+    reposition_miles: float = 0.0
+
+    @property
+    def miles(self) -> float:
+        return self.to_store_miles + self.delivery_miles + self.return_miles + self.reposition_miles
 
 
 @dataclass
@@ -515,6 +523,7 @@ class FulfillmentSimulation:
             order.batch_size = len(orders)
             self._log("dispatched", order=order, trip_id=trip_id, detail=record.driver.driver_id)
         travel = self._travel(record.node, candidate.store_node)
+        record.to_store_miles += self.times.miles(record.node, candidate.store_node)
         yield self.env.timeout(travel)
         record.node = candidate.store_node
         self._set_driver(record, record.driver.mark_waiting(), "driver_arrived_store", trip_id)
@@ -535,6 +544,7 @@ class FulfillmentSimulation:
         by_id = {order.state.order_id: order for order in orders}
         position = candidate.store_node
         for stop in candidate.plan.sequence:
+            record.delivery_miles += self.times.miles(position, stop.node)
             yield self.env.timeout(self._travel(position, stop.node))
             position = stop.node
             order = by_id[stop.order_id]
@@ -544,6 +554,7 @@ class FulfillmentSimulation:
         self._set_driver(record, record.driver.complete_delivery(lat, lon), "driver_last_drop", trip_id)
         record.node = position
         if record.driver.state == "returning":
+            record.return_miles += self.times.miles(position, record.home_node)
             yield self.env.timeout(self._travel(position, record.home_node))
             record.node = record.home_node
             self._set_driver(record, record.driver.complete_return(), "driver_returned", trip_id)
@@ -604,6 +615,7 @@ class FulfillmentSimulation:
             record, record.driver.begin_reposition(decision.target_id), "reposition_started", detail=decision.target_id
         )
         start = self.env.now
+        record.reposition_miles += self.times.miles(record.node, decision.target_node)
         yield self.env.timeout(self._travel(record.node, decision.target_node))
         record.node = decision.target_node
         lat, lon = self.times.latlon(decision.target_node)
