@@ -88,7 +88,10 @@ def test_real_project_configuration_loads() -> None:
     assert config.dispatch.epoch_minutes == 2
     assert config.dispatch.solver.name == "scipy_milp_highs"
     assert config.operations.zones.zone_count == 2
-    assert config.simulation.horizon_hours is None
+    assert config.simulation.horizon_hours == 24
+    assert config.simulation.replications == 10
+    assert config.simulation.store_operations.pickers_per_store == 2
+    assert config.simulation.dispatch_method == "milp_batch"
     assert config.simulation.traffic_multiplier is None
     assert config.costs.sourcing_status == "not_sourced"
     assert all(amount is None for _name, amount in config.costs.components)

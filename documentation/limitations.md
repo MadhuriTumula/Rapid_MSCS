@@ -22,6 +22,17 @@
 - The Fresh Market record remains potential. Dynamic repositioning records where a driver may move. It does not decide whether that move is worth its cost.
 - Shapely printed `invalid value encountered` while buffering the study polygon by 5 centimeters and while buffering road corridors. The written household points lie inside the study area, and the service-area polygons are valid and non-empty. Household coverage does not use those polygons.
 
+## Phase 7
+
+- These are simulation estimates under assumed store operations. Two pickers per store, the pack time, pick-time spread, and 10 staging slots are not observed. Travel is free-flow because the traffic multiplier is unset.
+- Picking capacity dominates the results. Mean picker utilization inside picker hours was 0.38, 0.79, and 0.96 in the low, medium, and high scenarios, and the three busiest stores were at or near 1.00 in medium and high. Orders waited a mean of 4.9, 53.7, and 68.3 minutes for a picker. Within 45 minutes, 86 percent of received orders were delivered in low demand, 18 percent in medium, and 4 percent in high. Mean deadline losses per replication were 0, 158, and 686.
+- Under those conditions the strategies differ little in service. Paired differences from store-anchored in orders completed were at most 3.8 orders per day, and differences in the share within the SLA were under 0.2 percentage points. Driver utilization did differ: dynamic repositioning was 0.05 to 0.13 higher than store-anchored, mostly from repositioning moves.
+- A diagnostic run, not saved as an output, used 4 and 6 pickers on 3 replications. At 6 pickers, medium demand reached about 85 percent within the SLA, while high demand stayed picker-bound at about 24 percent, and strategy differences stayed small. Picker staffing is a Phase 9 sensitivity question.
+- Staging never filled: at most about 2 orders were staged at once. Drivers waited about 4 minutes per trip at the store because the dispatcher sends them up to 5 minutes before the estimated ready time.
+- Orders before about 06:30 or from 21:00 on cannot be picked in picker hours and are reported as `outside_store_hours`: 21, 53, and 101 per replication on average.
+- The dispatcher is the Phase 6 round model, so the same myopia applies. Every one of 18,561 rounds solved to optimality.
+- The event log keeps replication 1 to hold the file near 10 MB. The summary, driver, store, and performance tables cover every replication.
+
 ## Phase 6
 
 - The dispatch replay is deterministic. Readiness is order time plus pick time, with no picker queue, staging limit, or random delay. Travel is the free-flow network estimate, because the traffic multiplier is unset. These results are simulated results of a replay. They are not the Phase 7 discrete-event simulation.

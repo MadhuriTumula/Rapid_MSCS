@@ -11,3 +11,5 @@ osmnx==2.2.0
 networkx==3.7
 # Phase 6 solves each dispatch round with scipy.optimize.milp (HiGHS).
 scipy==1.18.1
+# Phase 7 runs the discrete-event simulation with SimPy.
+simpy==4.1.1

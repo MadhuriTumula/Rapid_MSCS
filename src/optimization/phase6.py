@@ -41,20 +41,38 @@ UNSERVED_REASONS = (
 )
 
 
-def run_phase6(project_root: Path | None = None) -> dict[str, object]:
-    """Replay every scenario, strategy, and dispatch method, check feasibility, and write outputs."""
-    started = time.perf_counter()
-    config = load_project(project_root)
-    logger = configure_logging(config.project_root)
+@dataclasses.dataclass
+class DispatchInputs:
+    """Network, stores, households, zones, and drivers shared by Phases 6 and 7."""
+
+    graph: object
+    times: NodeTimes
+    table_seconds: float
+    stores: list
+    store_nodes: dict
+    households: pd.DataFrame
+    household_nodes: dict
+    household_zone: dict
+    zones: gpd.GeoDataFrame
+    households_by_store: dict
+    household_store: dict
+    drivers: list
+    driver_nodes: dict
+    home_nodes: dict
+    location_nodes: dict
+    no_exit: set
+
+
+def load_dispatch_inputs(config, phase: str = "Phase 6") -> DispatchInputs:
+    """Load the inputs a dispatch run needs from the Phase 2 through 5 outputs."""
     root = config.project_root
     geography = config.geography.resolved_outputs(root)
     demand_paths = config.demand.resolved_outputs(root)
     service_paths = config.service.resolved_outputs(root)
     operations_paths = config.operations.resolved_outputs(root)
-    outputs = config.dispatch.resolved_outputs(root)
     for required in (service_paths["assignment"], operations_paths["driver_config"], operations_paths["delivery_zones"]):
         if not required.is_file():
-            raise ProjectError(f"Phase 6 requires {required}. Run Phases 3, 4, and 5 first.")
+            raise ProjectError(f"{phase} requires {required}. Run Phases 3, 4, and 5 first.")
 
     graph = prepare_travel_graph(ox.load_graphml(geography["road_network"]), config.geography.fallback_speed_kph)
     table_started = time.perf_counter()
@@ -86,9 +104,9 @@ def run_phase6(project_root: Path | None = None) -> dict[str, object]:
     zones = gpd.read_file(operations_paths["delivery_zones"])
     household_zone = _household_zones(households, zones)
     assignment = pd.read_csv(service_paths["assignment"], dtype={"household_id": str, "assigned_store_id": str})
-    households_by_store = (
-        assignment[assignment["assignment_status"] == "assigned"].groupby("assigned_store_id").size().to_dict()
-    )
+    assigned = assignment[assignment["assignment_status"] == "assigned"]
+    households_by_store = assigned.groupby("assigned_store_id").size().to_dict()
+    household_store = dict(zip(assigned["household_id"], assigned["assigned_store_id"], strict=True))
     drivers = _read_drivers(operations_paths["driver_config"], config.operations.max_batch_orders)
     driver_nodes, home_nodes = _driver_nodes(drivers, store_nodes, graph, config)
     location_nodes = dict(store_nodes)
@@ -99,19 +117,29 @@ def run_phase6(project_root: Path | None = None) -> dict[str, object]:
         node for node in set(household_nodes.values())
         if node is not None and not any(np.isfinite(times.time(node, store)) for store in store_nodes.values())
     }
-    base_orders = _read_orders(
-        demand_paths["orders_csv"],
-        config.dispatch.scenarios,
-        household_nodes,
-        household_zone,
-        store_nodes,
-        no_exit,
-        config.dispatch.delivery_target_minutes,
-        config.dispatch.max_lateness_minutes,
-        config.demand.orders.operating_day,
+    return DispatchInputs(
+        graph=graph,
+        times=times,
+        table_seconds=table_seconds,
+        stores=stores,
+        store_nodes=store_nodes,
+        households=households,
+        household_nodes=household_nodes,
+        household_zone=household_zone,
+        zones=zones,
+        households_by_store=households_by_store,
+        household_store=household_store,
+        drivers=drivers,
+        driver_nodes=driver_nodes,
+        home_nodes=home_nodes,
+        location_nodes=location_nodes,
+        no_exit=no_exit,
     )
+
+
+def round_settings_from(config) -> RoundSettings:
     weights = config.dispatch.objective
-    round_settings = RoundSettings(
+    return RoundSettings(
         lookahead_minutes=config.dispatch.dispatch_lookahead_minutes,
         batch_window_minutes=config.dispatch.batch_ready_window_minutes,
         batch_candidate_limit=config.dispatch.batch_candidate_limit,
@@ -122,23 +150,74 @@ def run_phase6(project_root: Path | None = None) -> dict[str, object]:
         balance_weight_per_hour=weights.workload_balance_weight_minutes_per_busy_hour,
         urgency_window_minutes=weights.urgency_window_minutes,
     )
+
+
+def engine_settings_from(config, inputs: DispatchInputs, scenario: str) -> EngineSettings:
+    weights = config.dispatch.objective
+    return EngineSettings(
+        epoch_minutes=config.dispatch.epoch_minutes,
+        round_settings=round_settings_from(config),
+        time_limit_seconds=config.dispatch.solver.time_limit_seconds,
+        mip_rel_gap=config.dispatch.solver.mip_rel_gap,
+        reposition_weight=weights.reposition_weight,
+        reposition_horizon_minutes=config.dispatch.repositioning.horizon_minutes,
+        reposition_max_minutes=config.dispatch.repositioning.max_minutes,
+        rate_per_household_day=config.demand.scenario_value("mean_orders_per_scenario", scenario),
+        households_by_store=inputs.households_by_store,
+        hourly_weights=config.demand.hourly_arrival_weights,
+        store_nodes=inputs.store_nodes,
+        location_nodes=inputs.location_nodes,
+    )
+
+
+def orders_from_frame(frame: pd.DataFrame, scenario: str, inputs: DispatchInputs, config) -> list[OrderState]:
+    """Convert one scenario's order rows to dispatch orders. Rows keep their Phase 4 store."""
+    return _scenario_orders(
+        frame,
+        scenario,
+        inputs.household_nodes,
+        inputs.household_zone,
+        inputs.store_nodes,
+        inputs.no_exit,
+        config.dispatch.delivery_target_minutes,
+        config.dispatch.max_lateness_minutes,
+        config.demand.orders.operating_day,
+    )
+
+
+def run_phase6(project_root: Path | None = None) -> dict[str, object]:
+    """Replay every scenario, strategy, and dispatch method, check feasibility, and write outputs."""
+    started = time.perf_counter()
+    config = load_project(project_root)
+    logger = configure_logging(config.project_root)
+    root = config.project_root
+    demand_paths = config.demand.resolved_outputs(root)
+    outputs = config.dispatch.resolved_outputs(root)
+    inputs = load_dispatch_inputs(config)
+    times = inputs.times
+    table_seconds = inputs.table_seconds
+    stores = inputs.stores
+    store_nodes = inputs.store_nodes
+    zones = inputs.zones
+    drivers = inputs.drivers
+    driver_nodes = inputs.driver_nodes
+    home_nodes = inputs.home_nodes
+    base_orders = _read_orders(
+        demand_paths["orders_csv"],
+        config.dispatch.scenarios,
+        inputs.household_nodes,
+        inputs.household_zone,
+        store_nodes,
+        inputs.no_exit,
+        config.dispatch.delivery_target_minutes,
+        config.dispatch.max_lateness_minutes,
+        config.demand.orders.operating_day,
+    )
+    weights = config.dispatch.objective
     driver_lookup = {driver.driver_id: driver for driver in drivers}
     runs = []
     for scenario in config.dispatch.scenarios:
-        engine = EngineSettings(
-            epoch_minutes=config.dispatch.epoch_minutes,
-            round_settings=round_settings,
-            time_limit_seconds=config.dispatch.solver.time_limit_seconds,
-            mip_rel_gap=config.dispatch.solver.mip_rel_gap,
-            reposition_weight=weights.reposition_weight,
-            reposition_horizon_minutes=config.dispatch.repositioning.horizon_minutes,
-            reposition_max_minutes=config.dispatch.repositioning.max_minutes,
-            rate_per_household_day=config.demand.scenario_value("mean_orders_per_scenario", scenario),
-            households_by_store=households_by_store,
-            hourly_weights=config.demand.hourly_arrival_weights,
-            store_nodes=store_nodes,
-            location_nodes=location_nodes,
-        )
+        engine = engine_settings_from(config, inputs, scenario)
         for spec in _run_specs(scenario):
             orders = [dataclasses.replace(order) for order in base_orders[scenario]]
             output = run_dispatch(spec, orders, drivers, driver_nodes, home_nodes, times, engine)
@@ -258,46 +337,57 @@ def _snap_one(graph, longitude, latitude, config):
     return coerce_node(graph, snap.loc[0, "node_id"])
 
 
-def _read_orders(path, scenarios, household_nodes, household_zone, store_nodes, no_exit, target, max_late, operating_day) -> dict:
+def read_order_frame(path: Path) -> pd.DataFrame:
     frame = pd.read_csv(path, dtype={"order_id": str, "household_id": str, "assigned_store_id": str})
     if not frame["data_class"].eq("synthetic").all():
         raise ProjectError("Order rows must be labeled synthetic")
     frame["assigned_store_id"] = frame["assigned_store_id"].fillna("")
-    result = {}
-    for scenario in scenarios:
-        subset = frame[frame["demand_scenario"] == scenario].sort_values("order_id")
-        if subset.empty:
-            raise ProjectError(f"no {scenario} orders. Run Phase 3 and Phase 4.")
-        orders = []
-        for row in subset.itertuples(index=False):
-            stamp = pd.Timestamp(row.order_timestamp)
-            if stamp.strftime("%Y-%m-%d") != operating_day:
-                raise ProjectError(f"{row.order_id} is not on the operating day")
-            created = stamp.hour * 60.0 + stamp.minute + stamp.second / 60.0
-            ready = created + float(row.estimated_pick_time)
-            store_id = row.assigned_store_id
-            household_node = household_nodes.get(row.household_id)
-            order = OrderState(
-                order_id=row.order_id,
-                household_id=row.household_id,
-                store_id=store_id,
-                store_node=store_nodes.get(store_id),
-                household_node=household_node,
-                zone_id=household_zone.get(row.household_id, ""),
-                created=created,
-                ready=ready,
-                deadline=created + target,
-                latest=created + target + max_late,
-            )
-            if row.assignment_status != "assigned" or store_id not in store_nodes or household_node is None:
-                order.status = "unserved"
-                order.unserved_reason = "no_store_assignment"
-            elif household_node in no_exit:
-                order.status = "unserved"
-                order.unserved_reason = "no_return_path_from_household"
-            orders.append(order)
-        result[scenario] = orders
-    return result
+    return frame
+
+
+def _read_orders(path, scenarios, household_nodes, household_zone, store_nodes, no_exit, target, max_late, operating_day) -> dict:
+    frame = read_order_frame(path)
+    return {
+        scenario: _scenario_orders(
+            frame, scenario, household_nodes, household_zone, store_nodes, no_exit, target, max_late, operating_day
+        )
+        for scenario in scenarios
+    }
+
+
+def _scenario_orders(frame, scenario, household_nodes, household_zone, store_nodes, no_exit, target, max_late, operating_day) -> list:
+    subset = frame[frame["demand_scenario"] == scenario].sort_values("order_id")
+    if subset.empty:
+        raise ProjectError(f"no {scenario} orders. Run Phase 3 and Phase 4.")
+    orders = []
+    for row in subset.itertuples(index=False):
+        stamp = pd.Timestamp(row.order_timestamp)
+        if stamp.strftime("%Y-%m-%d") != operating_day:
+            raise ProjectError(f"{row.order_id} is not on the operating day")
+        created = stamp.hour * 60.0 + stamp.minute + stamp.second / 60.0
+        ready = created + float(row.estimated_pick_time)
+        store_id = row.assigned_store_id
+        household_node = household_nodes.get(row.household_id)
+        order = OrderState(
+            order_id=row.order_id,
+            household_id=row.household_id,
+            store_id=store_id,
+            store_node=store_nodes.get(store_id),
+            household_node=household_node,
+            zone_id=household_zone.get(row.household_id, ""),
+            created=created,
+            ready=ready,
+            deadline=created + target,
+            latest=created + target + max_late,
+        )
+        if row.assignment_status != "assigned" or store_id not in store_nodes or household_node is None:
+            order.status = "unserved"
+            order.unserved_reason = "no_store_assignment"
+        elif household_node in no_exit:
+            order.status = "unserved"
+            order.unserved_reason = "no_return_path_from_household"
+        orders.append(order)
+    return orders
 
 
 def _repeat_check(runs, base_orders, drivers, driver_nodes, home_nodes, times, scenario) -> None:

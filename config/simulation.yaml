@@ -1,12 +1,46 @@
-# Simulation controls reserved for Phase 7. Null run settings are not a
-# completed experiment.
+# Phase 7 discrete-event simulation controls.
+# Store-operation values are assumptions for the prototype. They are not
+# observed picker staffing, packing times, or staging capacity.
 data_class: assumed_input
 random_seed: 20261130
 time_unit: minutes
-horizon_hours: null
-replications: null
+start_hour: 0
+horizon_hours: 24
+replications: 10
 traffic_multiplier: null
+scenarios:
+  - low
+  - medium
+  - high
+dispatch_method: milp_batch
+store_operations:
+  pickers_per_store: 2
+  picker_start_hour: 8
+  picker_end_hour: 21
+  pick_time_cv: 0.25
+  pack_minutes_mean: 2.0
+  pack_minutes_cv: 0.25
+  staging_slots_per_store: 10
+replication_policy: redraw_orders
+seed_offsets:
+  replication_orders: 1000
+  replication_durations: 2000
+event_log_replications: 1
+outputs:
+  simulation_events: results/tables/simulation_events.csv
+  simulation_summary: results/tables/simulation_summary.csv
+  driver_utilization: results/tables/driver_utilization.csv
+  store_workload: results/tables/store_workload.csv
+  strategy_performance: results/tables/strategy_performance.csv
+  charts_dir: results/charts
 note: >
-  No simulation is run in Phase 0. The seed is reserved. A traffic multiplier
-  will represent a slower-travel scenario. It will not be described as a
-  traffic measurement.
+  Replication 1 uses the Phase 3 order file. Each later replication draws a
+  new order day with the Phase 3 generator, using random_seed and the
+  replication_orders offset, and keeps each household's Phase 4 store. Pick
+  and pack durations are lognormal around the Phase 3 pick estimate and
+  pack_minutes_mean, drawn once per order from the replication_durations
+  stream. The three strategies in a replication see the same orders and the
+  same durations. Travel uses free-flow network times while
+  traffic_multiplier is null. A traffic multiplier would represent a
+  slower-travel scenario. It would not be a traffic measurement. Results
+  are simulation estimates, not operational measurements.

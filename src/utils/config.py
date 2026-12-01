@@ -344,17 +344,6 @@ class OperationsConfig:
 
 
 @dataclass(frozen=True)
-class SimulationConfig:
-    data_class: DataClass
-    random_seed: int
-    time_unit: str
-    horizon_hours: float | None
-    replications: int | None
-    traffic_multiplier: float | None
-    note: str
-
-
-@dataclass(frozen=True)
 class CostsConfig:
     data_class: DataClass
     currency: str
@@ -384,7 +373,7 @@ class ProjectConfig:
     data_sources: DataSourcesConfig
     demand: DemandConfig
     operations: OperationsConfig
-    simulation: SimulationConfig
+    simulation: "SimulationConfig"
     costs: CostsConfig
     logging: LoggingConfig
     geography: "GeographyConfig"
@@ -430,13 +419,19 @@ def load_project(project_root: Path | None = None) -> ProjectConfig:
         data_sources=sources,
         demand=_parse_demand(load_yaml(config_dir / DEMAND_FILE), root),
         operations=_parse_operations(load_yaml(config_dir / OPERATIONS_FILE), root),
-        simulation=_parse_simulation(load_yaml(config_dir / SIMULATION_FILE)),
+        simulation=_load_simulation(load_yaml(config_dir / SIMULATION_FILE), root),
         costs=_parse_costs(load_yaml(config_dir / COSTS_FILE)),
         logging=load_logging_config(root),
         geography=_load_geography(load_yaml(config_dir / "geography.yaml"), root),
         service=_load_service(load_yaml(config_dir / SERVICE_FILE), root),
         dispatch=_load_dispatch(load_yaml(config_dir / DISPATCH_FILE), root),
     )
+
+
+def _load_simulation(raw: object, project_root: Path) -> object:
+    from utils.simulation_config import parse_simulation
+
+    return parse_simulation(raw, project_root)
 
 
 def _load_geography(raw: object, project_root: Path) -> object:
@@ -1207,39 +1202,6 @@ def _parse_strategy(raw: object, index: int) -> StrategyConfig:
         description=_string(data["description"], f"{where}.description"),
         driver_may_switch_stores=switches,
         repositions_when_idle=repositions,
-    )
-
-
-def _parse_simulation(raw: object) -> SimulationConfig:
-    data = _mapping(raw, "simulation.yaml")
-    _exact_keys(
-        data,
-        {
-            "data_class",
-            "random_seed",
-            "time_unit",
-            "horizon_hours",
-            "replications",
-            "traffic_multiplier",
-            "note",
-        },
-        "simulation.yaml",
-    )
-    time_unit = _string(data["time_unit"], "time_unit")
-    if time_unit != "minutes":
-        raise ConfigurationError("time_unit must be minutes")
-    return SimulationConfig(
-        data_class=_data_class(
-            data["data_class"], "simulation.yaml", expected=DataClass.ASSUMED_INPUT
-        ),
-        random_seed=_nonnegative_int(data["random_seed"], "simulation.random_seed"),
-        time_unit=time_unit,
-        horizon_hours=_optional_positive(data["horizon_hours"], "horizon_hours"),
-        replications=_optional_positive_int(data["replications"], "replications"),
-        traffic_multiplier=_optional_positive(
-            data["traffic_multiplier"], "traffic_multiplier"
-        ),
-        note=_string(data["note"], "simulation.note"),
     )
 
 

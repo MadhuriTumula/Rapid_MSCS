@@ -1,5 +1,7 @@
-"""Driver state model and, later, discrete-event simulation.
+"""Driver state model and discrete-event simulation.
 
 Phase 5 represents drivers, shifts, and the three delivery strategies.
-The discrete-event experiment itself remains Phase 7.
+Phase 7 simulates order arrival, picking, packing, staging, dispatch, and
+delivery with SimPy, using the Phase 5 state model and the Phase 6 dispatch
+round. Its outputs are simulation estimates.
 """

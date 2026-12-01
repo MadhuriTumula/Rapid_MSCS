@@ -8,9 +8,9 @@ The authoritative requirements are in [PROJECT_SPECIFICATION.md](PROJECT_SPECIFI
 
 ## Current status
 
-Implemented phase: **6**.
+Implemented phase: **7**.
 
-Phase 1 defines the study polygon and classifies supermarkets. Phase 2 adds the driving network, 2024 block groups, and residential buildings. Phase 3 places synthetic households and draws low, medium, and high orders. Phase 4 assigns households on estimated driving time and writes coverage. Phase 5 builds delivery zones and the three driver strategies. Phase 6 replays dispatch, routing, and batching for each strategy and scenario on network driving times. Phases 7 through 13 are not started. Discrete-event simulation and the cost model remain later work.
+Phase 1 defines the study polygon and classifies supermarkets. Phase 2 adds the driving network, 2024 block groups, and residential buildings. Phase 3 places synthetic households and draws low, medium, and high orders. Phase 4 assigns households on estimated driving time and writes coverage. Phase 5 builds delivery zones and the three driver strategies. Phase 6 replays dispatch, routing, and batching for each strategy and scenario on network driving times. Phase 7 simulates picking, packing, staging, dispatch, and delivery with SimPy over repeated seeded replications. Phases 8 through 13 are not started. The cost model remains later work.
 
 ## Environment
 
@@ -25,7 +25,7 @@ python -m pip install -r requirements.txt
 python -m pip install -e . --no-deps --no-build-isolation
 ```
 
-Installed packages are pinned in [requirements.txt](requirements.txt). Phase 2 adds OSMnx and NetworkX. Phase 6 adds SciPy, whose `milp` function runs the HiGHS solver. OR-Tools, SimPy, and Streamlit are still optional and are not installed.
+Installed packages are pinned in [requirements.txt](requirements.txt). Phase 2 adds OSMnx and NetworkX. Phase 6 adds SciPy, whose `milp` function runs the HiGHS solver. Phase 7 adds SimPy. OR-Tools and Streamlit are still optional and are not installed.
 
 ## Commands
 
@@ -74,6 +74,15 @@ Run Phase 6 after Phase 5. It reads the driver roster, the Phase 4 assignment, a
 ```
 
 Phase 6 writes `dispatch_results.csv`, `driver_assignments.csv`, `delivery_routes.csv`, `batching_results.csv`, `dispatch_comparison.csv`, and `dispatch_solver_log.csv` under `results/tables/`, and `results/maps/dispatch_map.html`. These are simulated results from a deterministic replay.
+
+Run Phase 7 after Phase 6. The default run covers the full day for all three scenarios and strategies with 10 replications, 90 runs in about 30 seconds. Options shorten the period or the experiment.
+
+```bash
+.venv/bin/python -m simulation.phase7
+.venv/bin/python -m simulation.phase7 --scenarios medium --replications 3 --start-hour 16 --horizon-hours 4
+```
+
+Phase 7 writes `simulation_events.csv`, `simulation_summary.csv`, `driver_utilization.csv`, `store_workload.csv`, and `strategy_performance.csv` under `results/tables/`, and `simulation_*_chart.html` under `results/charts/`. The event log holds replication 1. The other tables cover every replication. These are simulation estimates, not operational measurements.
 
 Logs are written to `logs/project.log` after `configure_logging()` is called. Phase 0 does not run a pipeline, so importing the configuration does not create a log entry.
 
