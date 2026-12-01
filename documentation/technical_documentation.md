@@ -12,7 +12,7 @@ The repository root is the project root. Shared code is in `src/utils`.
 | `utils.config` | Load and validate the YAML configuration |
 | `utils.logging` | Write `logs/project.log` and a console handler without duplicating handlers |
 
-`IMPLEMENTED_PHASE` in `utils/__init__.py` is 11.
+`IMPLEMENTED_PHASE` in `utils/__init__.py` is 12.
 
 Phase 3 lives in `demand`. `demand.households` places points, `demand.orders` draws the three scenarios, and `demand.phase3` writes the tables, GeoJSON, map, and hourly chart. Phase 4 lives in `gis` and `optimization.assignment`. `gis.network_times` snaps coordinates and runs Dijkstra. `gis.isochrones` buffers reachable edges. `gis.phase4` writes the matrix, assignment, coverage, and service map. Phase 5 lives in `simulation` and `gis.zones`. `simulation.driver_state_model` is the state machine. `simulation.phase5` writes zones, the roster, and the strategy checks. Generated driver YAML under `config/` is an output of Phase 5. `load_project()` does not read it.
 
@@ -43,6 +43,12 @@ Phase 1 commands:
 Phase 6 lives in `optimization`. `optimization.node_times` holds all-pairs Dijkstra minutes and predecessors for road paths. `optimization.routing` enumerates drop sequences. `optimization.dispatch_model` builds candidate trips and solves a round with `scipy.optimize.milp`, the greedy baseline, or the Hungarian check. `optimization.repositioning` is the idle-move rule. `optimization.dispatch_engine` replays a day and moves drivers through the Phase 5 state machine. `optimization.feasibility` rechecks every run. `optimization.phase6` loads inputs, runs the 30 replays, and writes the tables. `visualization.dispatch_maps` writes the map. `optimization.phase6.load_dispatch_inputs` loads the network, stores, households, zones, and drivers for both Phase 6 and Phase 7.
 
 Phase 7 lives in `simulation`. `simulation.fulfillment` holds the SimPy model and `check_simulation`, which rebuilds order sequences, driver transitions, and resource use from the event log. `simulation.phase7` builds each replication's orders and durations, runs the three strategies, writes the tables, and draws the charts with `visualization.charts`. The Streamlit dashboard is `dashboard/app.py`. It reads saved tables and maps through `dashboard/reader.py` and does not call the research runners.
+
+Phase 12 lives in `evaluation.review` and `evaluation.phase12`. The review checks coordinate reference systems, road-edge travel times, the household spatial join, order regeneration, store assignment, dispatch batch size, simulation bounds, and the cost formulas. `evaluation.phase12` runs that review and the unit tests, then writes `documentation/testing_report.md`.
+
+```bash
+.venv/bin/python -m evaluation.phase12
+```
 
 Phase 8 lives in `economics`. `economics.cost_model` holds one documented formula per cost component and prices one `simulation_summary` row as `RunCost`, which keeps each component's amount and the part that varies with volume. `economics.phase8` reads the Phase 7 summary, prices every run, and writes the breakdown, the strategy comparison, and the break-even grid. `economics.financial_report` writes the HTML summary. For Phase 8, `NodeTimes.from_graph` also sums OSM edge `length` along each fastest path, and `simulation.fulfillment` adds the miles of every leg to the driver record. Existing Phase 7 values and events did not change.
 

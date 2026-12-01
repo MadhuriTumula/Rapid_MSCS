@@ -22,6 +22,12 @@
 - The Fresh Market record remains potential. Dynamic repositioning records where a driver may move. It does not decide whether that move is worth its cost.
 - Shapely printed `invalid value encountered` while buffering the study polygon by 5 centimeters and while buffering road corridors. The written household points lie inside the study area, and the service-area polygons are valid and non-empty. Household coverage does not use those polygons.
 
+## Phase 12
+
+- The review regenerates orders and reprices the saved simulation. It does not solve the dispatch rounds or the discrete-event simulation again.
+- A match confirms the saved orders and costs on this machine. It does not prove that another version of a library would produce the same floating-point text.
+- Phases 1 and 2 are checked from saved files. `--refresh` would download them again and can change OpenStreetMap extracts.
+
 ## Phase 11
 
 - The dashboard displays saved files. It does not check that those files still match the configuration, and it does not recompute a result when a filter changes.
